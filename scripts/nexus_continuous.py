@@ -117,6 +117,26 @@ def run(args) -> list[dict[str, Any]]:
             encoding="utf-8",
         )
 
+    def after_cycle(result: dict[str, Any]) -> None:
+        print(json.dumps(result, ensure_ascii=False, default=str))
+        keep_count = max(1, int(config.get("storage", {}).get("keep_last_checkpoints", 5)))
+        cycles_root = output_root / "cycles"
+        if not cycles_root.is_dir():
+            return
+        cycle_dirs = sorted(
+            (item for item in cycles_root.iterdir() if item.is_dir()),
+            key=lambda item: item.stat().st_mtime,
+            reverse=True,
+        )
+        keep = set(cycle_dirs[:keep_count])
+        stable = controller.status().get("stable_checkpoint")
+        if stable:
+            stable_cycle = Path(stable).parents[1]
+            keep.add(stable_cycle)
+        for cycle_dir in cycle_dirs:
+            if cycle_dir not in keep:
+                shutil.rmtree(cycle_dir, ignore_errors=True)
+
     return controller.run_forever(
         train_fn=train,
         evaluate_fn=evaluate,
@@ -124,7 +144,7 @@ def run(args) -> list[dict[str, Any]]:
         rollback_fn=rollback,
         max_cycles=args.max_cycles,
         stop_requested=lambda: args.stop_file.exists(),
-        on_cycle=lambda result: print(json.dumps(result, ensure_ascii=False, default=str)),
+        on_cycle=after_cycle,
     )
 
 
