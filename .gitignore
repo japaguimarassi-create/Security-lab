@@ -31,3 +31,8 @@ evaluation/*.tmp
 *.grmesh
 *.token
 .gpu-mesh/
+
+data/nexus/*
+!data/nexus/.gitkeep
+data/browser/*
+!data/browser/.gitkeep
