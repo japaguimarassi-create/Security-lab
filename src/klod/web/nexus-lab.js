@@ -94,13 +94,18 @@ async function refresh() {
     return;
   }
   try {
-    const [status, teacherData, cycleData] = await Promise.all([
+    const [status, teacherData] = await Promise.all([
       api("/v1/nexus/status"),
-      api("/v1/nexus/teachers"),
-      api("/v1/nexus/cycles")
+      api("/v1/nexus/teachers")
     ]);
-    $("api-state").textContent = "Backend conectado";
-    $("api-state").classList.add("online");
+    let cycleData = {history: []};
+    try {
+      cycleData = await api("/v1/nexus/cycles");
+    } catch (error) {
+      $("lab-error").textContent = "GPU worker offline or cycle history unavailable: " + error.message;
+    }
+    $("api-state").textContent = status.worker_online ? "GPU worker conectado" : "API conectada · GPU offline";
+    $("api-state").classList.toggle("online", Boolean(status.worker_online));
     setText("model-name", status.model_id);
     setText("model-state", status.model_ready ? status.model_stage === "stable" ? "Checkpoint estável carregado" : "Modelo-base carregado (não treinado)" : "Modelo ainda não carregado");
     setText("stat-model", status.model_ready ? status.model_stage === "stable" ? "ESTÁVEL" : "BASE" : "OFFLINE");
@@ -112,9 +117,11 @@ async function refresh() {
     setText("cycle-duration", Math.round(status.cycle_seconds / 60) + " minutos");
     setText("cycle-index", status.cycle_index);
     setText("cycle-failures", status.non_improving_cycles);
-    $("training-note").textContent = status.state === "idle"
-      ? "O controlador ainda não iniciou um ciclo."
-      : "Estado informado pelo controlador: " + status.state + ". O painel não estima progresso.";
+    $("training-note").textContent = !status.worker_online
+      ? "O backend da interface está acessível, mas o worker persistente de GPU não respondeu."
+      : status.state === "idle"
+        ? "O controlador ainda não iniciou um ciclo."
+        : "Estado informado pelo controlador: " + status.state + ". O painel não estima progresso.";
     renderTeachers(teacherData.teachers || []);
     renderCycles(cycleData.history || []);
   } catch (error) {
