@@ -52,8 +52,18 @@ def stable_model() -> tuple[str, str]:
     return MODEL_ID, "base"
 
 
+def controller_state() -> dict[str, Any]:
+    try:
+        value = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        return value if isinstance(value, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
 def status_payload() -> dict[str, Any]:
     target, stage = stable_model()
+    state = controller_state()
+    metrics = state.get("stable_metrics") or {}
     return {
         "loaded": engine.loaded,
         "loading": engine.status["loading"],
@@ -62,6 +72,11 @@ def status_payload() -> dict[str, Any]:
         "stable_available": stage == "stable",
         "update_available": engine.model_id != target,
         "target_model_id": target,
+        "state": state.get("state", "idle"),
+        "cycle_index": int(state.get("cycle_index", 0)),
+        "cycle_seconds": int(state.get("cycle_seconds", 3600)),
+        "stable_score": metrics.get("overall_score"),
+        "non_improving_cycles": int(state.get("non_improving_cycles", 0)),
     }
 
 
@@ -76,6 +91,31 @@ def worker_status():
     payload.pop("target_model_id", None)
     return payload
 
+
+
+@app.get("/v1/nexus-worker/cycles", dependencies=[Depends(require_worker_key)])
+def worker_cycles():
+    state = controller_state()
+    history = state.get("history", [])
+    if not isinstance(history, list):
+        history = []
+    safe_history = []
+    for item in history[-30:]:
+        if not isinstance(item, dict):
+            continue
+        safe_history.append({
+            "cycle_id": item.get("cycle_id"),
+            "decision": item.get("decision"),
+            "elapsed_seconds": item.get("elapsed_seconds"),
+            "learning_rate_next": item.get("learning_rate_next"),
+            "error": item.get("error"),
+            "evaluation": item.get("evaluation"),
+        })
+    return {
+        "state": state.get("state", "idle"),
+        "cycle_index": int(state.get("cycle_index", 0)),
+        "history": safe_history,
+    }
 
 @app.post("/v1/nexus-worker/load", dependencies=[Depends(require_worker_key)])
 async def load_model():
