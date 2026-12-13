@@ -90,11 +90,16 @@ def _teacher_metadata() -> list[dict[str, Any]]:
 def nexus_status():
     state = _state()
     stable_metrics = state.get("stable_metrics") or {}
+    stable_checkpoint = state.get("stable_checkpoint")
+    target_model = stable_checkpoint if stable_checkpoint and Path(stable_checkpoint).is_dir() else NEXUS_MODEL_ID
+    current_model = getattr(nexus_engine, "model_id", NEXUS_MODEL_ID)
     return {
         "name": "NEXUS",
         "model_id": getattr(nexus_engine, "model_id", NEXUS_MODEL_ID),
         "model_ready": nexus_engine.loaded,
         "model_loading": nexus_engine.status["loading"],
+        "model_update_available": target_model != current_model,
+        "model_stage": "stable" if target_model != NEXUS_MODEL_ID or stable_checkpoint else "base",
         "target_parameters": 4_000_000_000,
         "training_mode": "full_parameters",
         "cycle_seconds": int(os.getenv("NEXUS_CYCLE_SECONDS", "3600")),
