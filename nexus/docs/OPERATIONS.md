@@ -28,7 +28,13 @@ python -m pip install -e ".[browser]"
 python -m playwright install chromium
 ~~~
 
-Configure NEXUS_BROWSER_TEACHERS_JSON using nexus/config/browser-teachers.example.json. Use a dedicated browser profile that you own and have logged into manually. Keep automation limited to provider sites whose terms permit it. The adapter enforces an explicit hostname allowlist and does not bypass authentication, paywalls, rate limits or provider controls.
+Configure NEXUS_BROWSER_TEACHERS_JSON using nexus/config/browser-teachers.example.json:
+
+~~~bash
+export NEXUS_BROWSER_TEACHERS_JSON="$(cat nexus/config/browser-teachers.example.json)"
+~~~
+
+Use a dedicated browser profile that you own and have logged into manually. Keep automation limited to provider sites whose terms permit it. The adapter enforces an explicit hostname allowlist and does not bypass authentication, paywalls, rate limits or provider controls.
 
 Browser automation depends on each provider's current page structure. Selectors must be configured and tested by the operator. If a provider changes its UI, disable that browser teacher until the selectors are updated.
 
