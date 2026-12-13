@@ -92,8 +92,9 @@ async function loadModelStatus() {
     const model = data.model_id || "NEXUS";
     $("model-mini").textContent = model;
     $("token-hint").textContent = data.model_ready ? model : "Modelo não carregado";
-    $("load-model").hidden = Boolean(data.model_ready);
-    setConnection(Boolean(data.model_ready), data.model_ready ? "Modelo pronto" : "Aguardando modelo");
+    $("load-model").hidden = Boolean(data.model_ready && !data.model_update_available);
+    $("load-model").textContent = data.model_update_available ? "Carregar versão estável" : "Carregar modelo";
+    setConnection(Boolean(data.model_ready && !data.model_update_available), data.model_update_available ? "Nova versão disponível" : data.model_ready ? "Modelo pronto" : "Aguardando modelo");
   } catch (error) {
     $("load-model").hidden = true;
     setConnection(false, "Backend indisponível");
@@ -121,6 +122,7 @@ async function loadNexusModel() {
   } finally {
     button.disabled = false;
     button.textContent = "Carregar modelo";
+    await loadModelStatus();
   }
 }
 
