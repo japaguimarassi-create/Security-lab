@@ -142,14 +142,11 @@ async function sendMessage(text) {
   state.busy = true;
   $("send").disabled = true;
   addThinking();
-  const selectedMode = $("chat-mode").value;
   const requestBody = {
     messages: state.messages.map(message => ({role: message.role, content: message.content})),
     max_tokens: 1024,
     temperature: 0.7,
-    top_p: 0.9,
-    auto_route: selectedMode === "auto",
-    specialist: selectedMode === "general" || selectedMode === "auto" ? null : selectedMode
+    top_p: 0.9
   };
   try {
     const response = await fetch(apiBase() + "/v1/nexus/chat/completions", {
@@ -212,9 +209,6 @@ $("clear-history").addEventListener("click", () => {
 $("open-settings").addEventListener("click", showSettings);
 $("top-settings").addEventListener("click", showSettings);
 $("mobile-menu").addEventListener("click", () => $("sidebar").classList.toggle("open"));
-$("attach").addEventListener("click", () => {
-  $("token-hint").textContent = "Anexos serão habilitados em uma versão futura";
-});
 $("settings-form").addEventListener("submit", event => {
   if (event.submitter?.id !== "save-settings") return;
   event.preventDefault();
