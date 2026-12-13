@@ -11,6 +11,7 @@ on:
     paths:
       - "src/klod/nexus/**"
       - "src/klod/web/nexus.*"
+      - "src/klod/web/nexus-lab.*"
       - "scripts/nexus_*.py"
       - "nexus/**"
       - "tests/test_nexus_*.py"
@@ -40,7 +41,9 @@ jobs:
       - name: Compile Python sources
         run: python -m compileall -q src/klod/nexus scripts/nexus_*.py
       - name: Validate JavaScript syntax
-        run: node --check src/klod/web/nexus.js
+        run: |
+          node --check src/klod/web/nexus.js
+          node --check src/klod/web/nexus-lab.js
       - name: Validate configuration
         run: |
           python - <<'PY'
