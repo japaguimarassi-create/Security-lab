@@ -64,25 +64,31 @@ def _state() -> dict[str, Any]:
 
 
 def _teacher_metadata() -> list[dict[str, Any]]:
-    raw = os.getenv("NEXUS_TEACHERS_JSON", "[]")
-    try:
-        entries = json.loads(raw)
-    except json.JSONDecodeError:
-        raise HTTPException(status_code=503, detail="Teacher configuration is invalid")
-    if not isinstance(entries, list):
-        raise HTTPException(status_code=503, detail="Teacher configuration must be a JSON array")
     rows = []
-    for entry in entries:
-        if not isinstance(entry, dict):
-            continue
-        rows.append({
-            "teacher_id": str(entry.get("teacher_id", "")),
-            "model": str(entry.get("model", "")),
-            "provider": str(entry.get("provider", "openai-compatible")),
-            "capabilities": [str(x) for x in entry.get("capabilities", ["general"])],
-            "local": bool(entry.get("local", False)),
-            "enabled": bool(entry.get("enabled", True)),
-        })
+    for variable, default_provider in (
+        ("NEXUS_TEACHERS_JSON", "openai-compatible"),
+        ("NEXUS_BROWSER_TEACHERS_JSON", "chromium-authorized"),
+    ):
+        raw = os.getenv(variable, "[]")
+        try:
+            entries = json.loads(raw)
+        except json.JSONDecodeError:
+            raise HTTPException(status_code=503, detail=f"{variable} is invalid")
+        if not isinstance(entries, list):
+            raise HTTPException(status_code=503, detail=f"{variable} must be a JSON array")
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            rows.append({
+                "teacher_id": str(entry.get("teacher_id", "")),
+                "model": str(entry.get("model", "")),
+                "provider": str(entry.get("provider", default_provider)),
+                "capabilities": [str(x) for x in entry.get("capabilities", ["general"])],
+                "local": bool(entry.get("local", False)),
+                "enabled": bool(entry.get("enabled", True)),
+                "available": None,
+                "reliability": None,
+            })
     return rows
 
 
