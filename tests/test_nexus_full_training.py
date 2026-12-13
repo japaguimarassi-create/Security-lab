@@ -35,3 +35,15 @@ def test_memory_estimate_for_four_billion_parameters():
 def test_memory_estimate_rejects_invalid_parameter_count():
     with pytest.raises(ValueError):
         estimate_full_parameter_memory_gib(0)
+
+
+
+def test_full_training_config_rejects_invalid_parameter_tolerance(tmp_path):
+    config = FullTrainingConfig(
+        model_id="Qwen/Qwen3.5-4B-Base",
+        dataset_path=tmp_path / "dataset.jsonl",
+        output_dir=tmp_path / "output",
+        parameter_tolerance=1.0,
+    )
+    with pytest.raises(ValueError, match="parameter_tolerance"):
+        config.validate()
