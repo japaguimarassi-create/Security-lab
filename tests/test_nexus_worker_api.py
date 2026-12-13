@@ -62,3 +62,47 @@ def test_worker_selects_promoted_checkpoint(monkeypatch, tmp_path):
     assert response.status_code == 200
     assert response.json()["model_stage"] == "stable"
     assert response.json()["model"] == str(checkpoint.resolve())
+
+
+
+def test_worker_status_includes_controller_cycle_state(monkeypatch, tmp_path):
+    client = make_client(monkeypatch, tmp_path)
+    worker_api.STATE_PATH.write_text(
+        __import__("json").dumps({
+            "schema_version": 1,
+            "state": "training",
+            "cycle_index": 4,
+            "cycle_seconds": 3600,
+            "stable_metrics": {"overall_score": 72.5},
+            "non_improving_cycles": 1,
+        }),
+        encoding="utf-8",
+    )
+    response = client.get("/v1/nexus-worker/status", headers={"X-API-Key": "worker-test"})
+    assert response.status_code == 200
+    assert response.json()["state"] == "training"
+    assert response.json()["cycle_index"] == 4
+    assert response.json()["stable_score"] == 72.5
+
+
+def test_worker_cycles_exposes_only_safe_history_fields(monkeypatch, tmp_path):
+    client = make_client(monkeypatch, tmp_path)
+    worker_api.STATE_PATH.write_text(
+        __import__("json").dumps({
+            "schema_version": 1,
+            "state": "stable",
+            "cycle_index": 1,
+            "history": [{
+                "cycle_id": "cycle-1",
+                "decision": "promoted",
+                "elapsed_seconds": 3600,
+                "candidate_checkpoint": "/private/model/path",
+                "evaluation": {"overall_score": 75.0},
+            }],
+        }),
+        encoding="utf-8",
+    )
+    response = client.get("/v1/nexus-worker/cycles", headers={"X-API-Key": "worker-test"})
+    assert response.status_code == 200
+    assert "candidate_checkpoint" not in response.text
+    assert "/private/model/path" not in response.text
