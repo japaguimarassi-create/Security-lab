@@ -21,10 +21,8 @@ learning:
   require_provenance: true
   require_review_for_unverifiable_claims: true
   objectives:
-    continued_pretraining: 0.20
-    supervised_distillation: 0.55
-    preference_optimization: 0.15
-    verifiable_reward_learning: 0.10
+    continued_pretraining: 0.35
+    supervised_distillation: 0.65
   adaptive_objective_weights: true
 
 optimization:
