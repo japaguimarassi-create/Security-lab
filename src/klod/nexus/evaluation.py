@@ -53,6 +53,8 @@ def compare_evaluations(
     minimum_examples: int = 200,
     minimum_improvement: float = 0.05,
     max_domain_regression: float = 2.0,
+    minimum_overall_score: float = 50.0,
+    minimum_domain_score: float = 25.0,
 ) -> EvaluationGate:
     try:
         current = validate_report(candidate, minimum_examples=minimum_examples)
@@ -61,6 +63,27 @@ def compare_evaluations(
         return EvaluationGate(False, str(exc), None, None, {}, 0)
 
     regressions: dict[str, float] = {}
+    if current["overall_score"] < minimum_overall_score:
+        return EvaluationGate(
+            False,
+            f"Candidate overall score is below the absolute minimum of {minimum_overall_score}.",
+            current["overall_score"],
+            previous["overall_score"] if previous else None,
+            regressions,
+            current["example_count"],
+        )
+    weak_domains = [name for name, value in current["domain_scores"].items()
+                    if value < minimum_domain_score]
+    if weak_domains:
+        return EvaluationGate(
+            False,
+            "Candidate is below the minimum score in domains: " + ", ".join(sorted(weak_domains)),
+            current["overall_score"],
+            previous["overall_score"] if previous else None,
+            regressions,
+            current["example_count"],
+        )
+
     if previous is None:
         return EvaluationGate(
             True,
