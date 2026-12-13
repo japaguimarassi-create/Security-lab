@@ -111,6 +111,7 @@ async function loadNexusModel() {
   const button = $("load-model");
   button.disabled = true;
   button.textContent = "Carregando...";
+  let loaded = false;
   try {
     const response = await fetch(apiBase() + "/v1/nexus/models/load", {
       method: "POST",
@@ -118,13 +119,14 @@ async function loadNexusModel() {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Falha ao carregar o modelo");
-    await loadModelStatus();
+    loaded = true;
   } catch (error) {
-    setConnection(false, error.message);
+    $("token-hint").textContent = error.message;
+    setConnection(false, "Falha ao carregar");
   } finally {
     button.disabled = false;
-    button.textContent = "Carregar modelo";
-    await loadModelStatus();
+    if (loaded) await loadModelStatus();
+    else button.textContent = "Tentar novamente";
   }
 }
 
