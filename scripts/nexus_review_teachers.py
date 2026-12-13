@@ -9,9 +9,9 @@ from pathlib import Path
 def review_file(source: Path, destination: Path, reviewer: str) -> tuple[int, int]:
     if not reviewer.strip():
         raise ValueError("reviewer must be non-empty")
-    destination.parent.mkdir(parents=True, exist_ok=True)
     approved = rejected = 0
-    with source.open("r", encoding="utf-8") as input_handle, destination.open("a", encoding="utf-8") as output_handle:
+    approved_records = []
+    with source.open("r", encoding="utf-8") as input_handle:
         for line_number, line in enumerate(input_handle, 1):
             if not line.strip():
                 continue
@@ -36,8 +36,13 @@ def review_file(source: Path, destination: Path, reviewer: str) -> tuple[int, in
             record["provenance"]["license_status"] = "approved"
             record["provenance"]["license_reference"] = license_reference
             record["training_eligible"] = True
-            output_handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+            approved_records.append(record)
             approved += 1
+    if approved_records:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with destination.open("a", encoding="utf-8") as output_handle:
+            for record in approved_records:
+                output_handle.write(json.dumps(record, ensure_ascii=False) + "\n")
     return approved, rejected
 
 
