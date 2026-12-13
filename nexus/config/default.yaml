@@ -4,7 +4,7 @@ project:
   locale: pt-BR
 
 student:
-  model_id: Qwen/Qwen3.5-4B-Base
+  model_id: Qwen/Qwen3-4B-Base
   expected_parameters: 4000000000
   parameter_tolerance: 0.20
   training_mode: full_parameters
