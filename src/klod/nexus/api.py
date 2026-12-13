@@ -92,7 +92,7 @@ def nexus_status():
     stable_metrics = state.get("stable_metrics") or {}
     return {
         "name": "NEXUS",
-        "model_id": NEXUS_MODEL_ID,
+        "model_id": getattr(nexus_engine, "model_id", NEXUS_MODEL_ID),
         "model_ready": nexus_engine.loaded,
         "model_loading": nexus_engine.status["loading"],
         "target_parameters": 4_000_000_000,
@@ -140,6 +140,17 @@ def nexus_cycles():
 
 @router.post("/models/load", dependencies=[Depends(require_nexus_key)])
 async def load_nexus_model():
+    global nexus_engine
+    state = _state()
+    stable_checkpoint = state.get("stable_checkpoint")
+    selected_model = stable_checkpoint if stable_checkpoint and Path(stable_checkpoint).is_dir() else NEXUS_MODEL_ID
+    if getattr(nexus_engine, "model_id", NEXUS_MODEL_ID) != selected_model:
+        nexus_engine = InferenceEngine(
+            selected_model,
+            os.getenv("NEXUS_DEVICE_MAP", "auto"),
+            os.getenv("NEXUS_ADAPTER_PATH") or None,
+            NEXUS_MAX_INPUT_TOKENS,
+        )
     if not nexus_engine.loaded:
         try:
             await run_in_threadpool(nexus_engine.load)
@@ -148,7 +159,7 @@ async def load_nexus_model():
                 status_code=503,
                 detail=f"NEXUS model loading failed: {type(exc).__name__}",
             ) from exc
-    return {"loaded": nexus_engine.loaded, "model": NEXUS_MODEL_ID}
+    return {"loaded": nexus_engine.loaded, "model": getattr(nexus_engine, "model_id", NEXUS_MODEL_ID)}
 
 
 @router.post("/chat/completions", dependencies=[Depends(require_nexus_key)])
@@ -176,7 +187,7 @@ async def nexus_chat(request: NexusChatRequest):
     return {
         "id": "nexus-chatcmpl-" + os.urandom(12).hex(),
         "object": "chat.completion",
-        "model": NEXUS_MODEL_ID,
+        "model": getattr(nexus_engine, "model_id", NEXUS_MODEL_ID),
         "choices": [{
             "index": 0,
             "message": {"role": "assistant", "content": answer},
