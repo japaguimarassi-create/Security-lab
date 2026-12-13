@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b10">
+<title>NEXUS — Intelligence</title>
+<link rel="stylesheet" href="/nexus-assets/nexus.css">
+<script type="module" src="/nexus-assets/nexus.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/nexus" aria-label="NEXUS home"><span class="brand-mark">N</span><span>NEXUS</span></a>
+    <button class="new-chat" id="new-chat" type="button"><span>＋</span> Nova conversa</button>
+    <nav class="main-nav" aria-label="Navegação principal">
+      <a class="nav-link active" href="/nexus"><span>◌</span> Chat</a>
+      <a class="nav-link" href="/nexus/lab"><span>⌘</span> Intelligence Lab</a>
+      <a class="nav-link" href="/nexus/lab#teachers"><span>◎</span> Professores</a>
+      <a class="nav-link" href="/nexus/lab#training"><span>◈</span> Aprendizado contínuo</a>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <div class="history-heading"><span>RECENTES</span><button id="clear-history" type="button" title="Limpar recentes">···</button></div>
+    <div class="history-list" id="history-list"><p class="muted small">Suas conversas desta sessão aparecerão aqui.</p></div>
+    <div class="sidebar-bottom">
+      <div class="profile-chip"><div class="avatar">N</div><div><strong>Neural Core</strong><small id="model-mini">Modelo aguardando</small></div><span class="online-dot"></span></div>
+      <button class="settings-link" id="open-settings" type="button"><span>⚙</span> Configurações</button>
+    </div>
+  </aside>
+
+  <main class="main-panel">
+    <header class="topbar">
+      <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Abrir menu">☰</button>
+      <div class="crumb"><span>NEXUS</span><i>/</i><strong>Chat</strong></div>
+      <div class="top-actions">
+        <span class="connection" id="connection"><i></i> Conectando</span>
+        <button class="load-model-button" id="load-model" type="button" hidden>Carregar modelo</button>
+        <button class="icon-button" id="top-settings" type="button" aria-label="Configurações">⚙</button>
+      </div>
+    </header>
+
+    <section class="chat-layout">
+      <div class="conversation" id="conversation">
+        <div class="welcome" id="welcome">
+          <div class="welcome-orb"><span></span><span></span><span></span></div>
+          <div class="eyebrow">UM ESPAÇO PARA PENSAR</div>
+          <h1>O que vamos<br><em>descobrir hoje?</em></h1>
+          <p>Uma inteligência geral, alimentada por uma rede de professores e aprimorada por avaliação contínua.</p>
+          <div class="suggestions">
+            <button type="button" data-prompt="Explique um conceito complexo de forma intuitiva e depois aprofunde."><span>✳</span><b>Aprender algo novo</b><small>Explicações e descobertas</small></button>
+            <button type="button" data-prompt="Ajude-me a projetar uma aplicação completa, começando pela arquitetura."><span>⌘</span><b>Construir um projeto</b><small>Arquitetura e programação</small></button>
+            <button type="button" data-prompt="Analise este problema passo a passo, verifique as premissas e apresente uma conclusão."><span>◈</span><b>Resolver um problema</b><small>Raciocínio e análise</small></button>
+          </div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+      </div>
+
+      <div class="composer-wrap">
+        <form class="composer" id="composer">
+          <textarea id="prompt" rows="1" maxlength="50000" placeholder="Pergunte qualquer coisa..." aria-label="Mensagem"></textarea>
+          <div class="composer-bottom">
+            <div class="composer-tools">
+              <span class="mode-select">Modelo geral</span>
+            </div>
+            <div class="send-area"><span id="token-hint">NEXUS · Conversa</span><button class="send-button" id="send" type="submit" aria-label="Enviar mensagem">↑</button></div>
+          </div>
+        </form>
+        <p class="disclaimer">As respostas podem conter erros. Verifique informações importantes e fontes externas.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog class="settings-dialog" id="settings-dialog">
+  <form method="dialog" id="settings-form">
+    <div class="dialog-head"><div><div class="eyebrow">PREFERÊNCIAS</div><h2>Conectar ao NEXUS</h2></div><button class="close-button" value="cancel" aria-label="Fechar">×</button></div>
+    <p class="muted">Informe o endereço do backend e a chave de acesso. A chave fica somente nesta sessão do navegador.</p>
+    <label>Endereço da API<input id="api-base" type="url" placeholder="https://seu-backend.example" autocomplete="url"></label>
+    <label>Chave de API<input id="api-key" type="password" placeholder="KLOD_API_KEY" autocomplete="off"></label>
+    <div class="dialog-actions"><button class="secondary-button" value="cancel">Cancelar</button><button class="primary-button" id="save-settings" value="default">Salvar conexão</button></div>
+    <p class="dialog-note" id="settings-message" role="status"></p>
+  </form>
+</dialog>
+</body>
+</html>
