@@ -2,9 +2,13 @@
 
 ## One mixed learning stream
 
-NEXUS does not run a fixed sequence of subject-specific training phases. It builds one continuously shuffled stream from licensed pretraining material, reviewed teacher demonstrations, reviewed preference pairs and tasks with objectively verifiable outcomes. Sampling weights adapt to measured weaknesses, data quality, uncertainty and regression signals.
+NEXUS does not run a fixed sequence of subject-specific training phases. It builds one continuously shuffled stream from licensed pretraining material and reviewed teacher demonstrations. Sampling weights adapt to measured weaknesses, data quality, uncertainty and regression signals.
 
 The objective mixture in the default YAML is an initial experiment, not a universal optimum. It must be tuned through controlled comparisons and recorded with each checkpoint.
+
+## Student model
+
+The initial student is Qwen3-4B-Base: a text-only causal language model with 4.0B parameters and Apache-2.0 licensing. Qwen3.5-4B-Base is not used as the default because its vision encoder makes the complete multimodal checkpoint larger than the requested 4B target.
 
 ## Teacher roles
 
