@@ -145,12 +145,20 @@ def test_api_reports_remote_gpu_worker_state(monkeypatch, tmp_path):
         "model_stage": "stable",
         "stable_available": True,
         "update_available": False,
+        "state": "training",
+        "cycle_index": 7,
+        "cycle_seconds": 3600,
+        "stable_score": 72.5,
+        "non_improving_cycles": 1,
     })
     response = api_client.get("/v1/nexus/status", headers={"X-API-Key": "test-key"})
     assert response.status_code == 200
     assert response.json()["worker_online"] is True
     assert response.json()["model_stage"] == "stable"
     assert response.json()["model_ready"] is True
+    assert response.json()["state"] == "training"
+    assert response.json()["cycle_index"] == 7
+    assert response.json()["stable_score"] == 72.5
 
 
 def test_api_forwards_chat_to_remote_gpu_worker(monkeypatch, tmp_path):
@@ -175,3 +183,18 @@ def test_api_forwards_chat_to_remote_gpu_worker(monkeypatch, tmp_path):
     assert captured["method"] == "POST"
     assert captured["payload"]["messages"][0]["content"] == "Hello"
     assert response.json()["choices"][0]["message"]["content"] == "remote answer"
+
+
+
+def test_api_proxies_remote_cycle_history(monkeypatch, tmp_path):
+    api_client = client(monkeypatch, tmp_path)
+    monkeypatch.setattr(nexus_api, "NEXUS_INFERENCE_URL", "https://gpu.example")
+    monkeypatch.setattr(nexus_api, "NEXUS_WORKER_API_KEY", "worker-secret")
+    monkeypatch.setattr(nexus_api, "_worker_request", lambda path, method="GET", payload=None: {
+        "state": "stable",
+        "cycle_index": 2,
+        "history": [{"cycle_id": "cycle-2", "decision": "promoted"}],
+    })
+    response = api_client.get("/v1/nexus/cycles", headers={"X-API-Key": "test-key"})
+    assert response.status_code == 200
+    assert response.json()["history"][0]["cycle_id"] == "cycle-2"
