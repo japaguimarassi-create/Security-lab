@@ -20,6 +20,7 @@ class FakeEngine:
 def make_client(monkeypatch, tmp_path):
     monkeypatch.setattr(worker_api, "WORKER_API_KEY", "worker-test")
     monkeypatch.setattr(worker_api, "STATE_PATH", tmp_path / "state.json")
+    monkeypatch.setattr(worker_api, "InferenceEngine", FakeEngine)
     monkeypatch.setattr(worker_api, "engine", FakeEngine("Qwen/Qwen3-4B-Base"))
     return TestClient(worker_api.app)
 
