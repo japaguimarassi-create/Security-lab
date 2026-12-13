@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b10">
+<title>NEXUS — Intelligence Lab</title>
+<link rel="stylesheet" href="/nexus-assets/nexus-lab.css">
+<script type="module" src="/nexus-assets/nexus-lab.js"></script>
+</head>
+<body>
+<div class="lab-shell">
+  <header class="lab-topbar">
+    <a class="lab-brand" href="/nexus"><span class="brand-mark">N</span><span>NEXUS</span></a>
+    <div class="lab-crumb"><span>INTELLIGENCE LAB</span><i>/</i><strong>Visão geral</strong></div>
+    <div class="lab-actions"><span id="api-state" class="api-state">Desconectado</span><button id="refresh" type="button">Atualizar</button><a href="/nexus">Voltar ao chat</a></div>
+  </header>
+  <main class="lab-main">
+    <section class="lab-heading">
+      <div><div class="eyebrow">NEURAL CONTROL CENTER</div><h1>Intelligence <em>Lab</em></h1><p>Monitoramento real dos professores, do modelo-aluna e dos ciclos de aprendizado.</p></div>
+      <div class="lab-model"><span class="model-orb">N</span><div><strong id="model-name">NEXUS 4B</strong><small id="model-state">Consultando backend...</small></div></div>
+    </section>
+
+    <div class="stat-grid">
+      <article class="stat-card"><span>Modelo carregado</span><strong id="stat-model">—</strong><small id="stat-model-detail">Estado da inferência</small></article>
+      <article class="stat-card"><span>Professores configurados</span><strong id="stat-teachers">—</strong><small>Fontes registradas no backend</small></article>
+      <article class="stat-card"><span>Ciclos concluídos</span><strong id="stat-cycles">—</strong><small>Histórico persistido</small></article>
+      <article class="stat-card"><span>Score estável</span><strong id="stat-score">—</strong><small>Última avaliação aprovada</small></article>
+    </div>
+
+    <section class="lab-panel" id="teachers">
+      <div class="panel-heading"><div><div class="eyebrow">TEACHER NETWORK</div><h2>Rede de professores</h2></div><span id="teacher-count" class="panel-count">—</span></div>
+      <div id="teacher-list" class="teacher-list"><p class="empty-state">Aguardando dados do backend.</p></div>
+    </section>
+
+    <section class="lab-panel" id="training">
+      <div class="panel-heading"><div><div class="eyebrow">CONTINUOUS LEARNING</div><h2>Aprendizado contínuo</h2></div><span id="cycle-state" class="state-pill">—</span></div>
+      <div class="training-overview">
+        <div><span class="muted">Ciclo configurado</span><strong id="cycle-duration">60 minutos</strong></div>
+        <div><span class="muted">Número atual</span><strong id="cycle-index">0</strong></div>
+        <div><span class="muted">Ciclos sem melhoria</span><strong id="cycle-failures">0</strong></div>
+      </div>
+      <p id="training-note" class="training-note">O painel exibirá somente estados informados pelo controlador. Nenhum progresso será estimado ou simulado.</p>
+    </section>
+
+    <section class="lab-panel">
+      <div class="panel-heading"><div><div class="eyebrow">CHECKPOINT HISTORY</div><h2>Histórico de ciclos</h2></div></div>
+      <div id="cycle-list" class="cycle-list"><p class="empty-state">Nenhum ciclo registrado.</p></div>
+    </section>
+    <p id="lab-error" class="lab-error" role="status"></p>
+    <footer>Os pesos do modelo e os artefatos de treinamento permanecem no worker de GPU, não no navegador.</footer>
+  </main>
+</div>
+</body>
+</html>
