@@ -39,3 +39,13 @@ def test_aggregate_scores_domains_and_minimum_count():
 def test_aggregate_does_not_claim_gate_pass_for_small_holdout():
     report = aggregate_evaluation([{"domain": "general", "correct": True}], minimum_examples=200)
     assert report["passed"] is False
+
+
+
+def test_aggregate_blocks_low_absolute_quality_even_with_enough_examples():
+    report = aggregate_evaluation(
+        [{"domain": "general", "correct": False} for _ in range(200)],
+        minimum_examples=200,
+    )
+    assert report["passed"] is False
+    assert report["overall_score"] == 0.0
