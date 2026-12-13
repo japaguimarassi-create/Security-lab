@@ -88,6 +88,9 @@ def train_full_parameter_cycle(
 
     distributed = int(os.getenv("WORLD_SIZE", "1")) > 1
     cuda_available = torch.cuda.is_available()
+    if cuda_available:
+        local_rank = int(os.getenv("LOCAL_RANK", "0"))
+        torch.cuda.set_device(local_rank)
     if not cuda_available and not config.allow_cpu_for_smoke:
         raise RuntimeError(
             "Full-parameter 4B training requires accelerator hardware; "
