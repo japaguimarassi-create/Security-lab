@@ -1,3 +1,4 @@
+import asyncio
 import json
 from pathlib import Path
 
@@ -34,23 +35,27 @@ class FakeClient:
         )
 
 
-@pytest.mark.asyncio
-async def test_pool_queries_multiple_teachers_and_updates_health():
-    registry = TeacherRegistry()
-    registry.register(make_spec("teacher-a"))
-    registry.register(make_spec("teacher-b"))
-    pool = TeacherPool(registry, client_factory=FakeClient)
-    result = await pool.collect([{"role": "user", "content": "Explain gravity."}])
-    assert len(result["answers"]) == 2
-    assert result["failures"] == []
-    assert registry.health("teacher-a").successes == 1
+def test_pool_queries_multiple_teachers_and_updates_health():
+    async def exercise():
+        registry = TeacherRegistry()
+        registry.register(make_spec("teacher-a"))
+        registry.register(make_spec("teacher-b"))
+        pool = TeacherPool(registry, client_factory=FakeClient)
+        result = await pool.collect([{"role": "user", "content": "Explain gravity."}])
+        assert len(result["answers"]) == 2
+        assert result["failures"] == []
+        assert registry.health("teacher-a").successes == 1
+
+    asyncio.run(exercise())
 
 
-@pytest.mark.asyncio
-async def test_pool_rejects_invalid_conversation():
-    pool = TeacherPool(TeacherRegistry(), client_factory=FakeClient)
-    with pytest.raises(ValueError):
-        await pool.collect([{"role": "assistant", "content": "not a prompt"}])
+def test_pool_rejects_invalid_conversation():
+    async def exercise():
+        pool = TeacherPool(TeacherRegistry(), client_factory=FakeClient)
+        with pytest.raises(ValueError):
+            await pool.collect([{"role": "assistant", "content": "not a prompt"}])
+
+    asyncio.run(exercise())
 
 
 def test_candidates_are_saved_pending_and_not_training_eligible(tmp_path: Path):
