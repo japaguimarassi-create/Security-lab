@@ -72,7 +72,10 @@ function renderCycles(history) {
     const meta = document.createElement("div");
     meta.className = "cycle-meta";
     const elapsed = Number(item.elapsed_seconds || 0);
-    meta.textContent = "Duração: " + elapsed.toFixed(0) + "s" + (item.error ? " · " + item.error : "");
+    const score = item.evaluation && Number.isFinite(Number(item.evaluation.overall_score))
+      ? " · Score: " + Number(item.evaluation.overall_score).toFixed(2)
+      : "";
+    meta.textContent = "Duração: " + elapsed.toFixed(0) + "s" + score + (item.error ? " · " + item.error : "");
     details.append(id, meta);
     const decision = document.createElement("span");
     decision.className = "decision " + (item.decision || "");
@@ -99,9 +102,9 @@ async function refresh() {
     $("api-state").textContent = "Backend conectado";
     $("api-state").classList.add("online");
     setText("model-name", status.model_id);
-    setText("model-state", status.model_ready ? "Modelo carregado" : "Modelo ainda não carregado");
-    setText("stat-model", status.model_ready ? "PRONTO" : "OFFLINE");
-    setText("stat-model-detail", status.training_mode || "Inferência");
+    setText("model-state", status.model_ready ? status.model_stage === "stable" ? "Checkpoint estável carregado" : "Modelo-base carregado (não treinado)" : "Modelo ainda não carregado");
+    setText("stat-model", status.model_ready ? status.model_stage === "stable" ? "ESTÁVEL" : "BASE" : "OFFLINE");
+    setText("stat-model-detail", status.model_stage === "stable" ? "Pesos aprovados pelo avaliador" : "Treinamento e avaliação pendentes");
     setText("stat-teachers", status.teacher_count);
     setText("stat-cycles", status.cycle_index);
     setText("stat-score", status.stable_score === null ? "—" : Number(status.stable_score).toFixed(2));
