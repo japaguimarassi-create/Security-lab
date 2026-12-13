@@ -130,3 +130,48 @@ def test_teacher_endpoint_includes_configured_chromium_teachers(monkeypatch, tmp
     browser = next(item for item in teachers if item["teacher_id"] == "browser-a")
     assert browser["provider"] == "chromium-authorized"
     assert browser["available"] is None
+
+
+
+def test_api_reports_remote_gpu_worker_state(monkeypatch, tmp_path):
+    api_client = client(monkeypatch, tmp_path)
+    monkeypatch.setattr(nexus_api, "NEXUS_INFERENCE_URL", "https://gpu.example")
+    monkeypatch.setattr(nexus_api, "NEXUS_WORKER_API_KEY", "worker-secret")
+    monkeypatch.setattr(nexus_api, "NEXUS_LOCAL_INFERENCE", False)
+    monkeypatch.setattr(nexus_api, "_worker_request", lambda path, method="GET", payload=None: {
+        "loaded": True,
+        "loading": False,
+        "model_id": "stable-checkpoint",
+        "model_stage": "stable",
+        "stable_available": True,
+        "update_available": False,
+    })
+    response = api_client.get("/v1/nexus/status", headers={"X-API-Key": "test-key"})
+    assert response.status_code == 200
+    assert response.json()["worker_online"] is True
+    assert response.json()["model_stage"] == "stable"
+    assert response.json()["model_ready"] is True
+
+
+def test_api_forwards_chat_to_remote_gpu_worker(monkeypatch, tmp_path):
+    api_client = client(monkeypatch, tmp_path)
+    monkeypatch.setattr(nexus_api, "NEXUS_INFERENCE_URL", "https://gpu.example")
+    monkeypatch.setattr(nexus_api, "NEXUS_WORKER_API_KEY", "worker-secret")
+    monkeypatch.setattr(nexus_api, "NEXUS_LOCAL_INFERENCE", False)
+    captured = {}
+    def fake_worker(path, method="GET", payload=None):
+        captured["path"] = path
+        captured["method"] = method
+        captured["payload"] = payload
+        return {"choices": [{"message": {"role": "assistant", "content": "remote answer"}}]}
+    monkeypatch.setattr(nexus_api, "_worker_request", fake_worker)
+    response = api_client.post(
+        "/v1/nexus/chat/completions",
+        headers={"X-API-Key": "test-key"},
+        json={"messages": [{"role": "user", "content": "Hello"}]},
+    )
+    assert response.status_code == 200
+    assert captured["path"] == "/v1/nexus-worker/chat/completions"
+    assert captured["method"] == "POST"
+    assert captured["payload"]["messages"][0]["content"] == "Hello"
+    assert response.json()["choices"][0]["message"]["content"] == "remote answer"
