@@ -156,3 +156,21 @@ def test_first_candidate_must_meet_absolute_quality_threshold(tmp_path):
     )
     assert result["decision"] == "rejected"
     assert current.status()["stable_checkpoint"] is None
+
+
+
+def test_controller_rejects_candidate_without_required_holdout_count(tmp_path):
+    current = controller(tmp_path)
+    result = current.run_cycle(
+        train_fn=lambda seconds, controls: "candidate-without-holdout",
+        evaluate_fn=lambda candidate, stable: {
+            "passed": True,
+            "overall_score": 90.0,
+            "domain_scores": {"general": 90.0},
+            "example_count": 199,
+        },
+        promote_fn=lambda candidate: None,
+        rollback_fn=lambda stable: None,
+    )
+    assert result["decision"] == "rejected"
+    assert current.status()["stable_checkpoint"] is None
