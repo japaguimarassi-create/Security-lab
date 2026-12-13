@@ -1,0 +1,64 @@
+name: NEXUS CI
+
+on:
+  push:
+    branches:
+      - "nexus/**"
+  pull_request:
+    branches:
+      - "nexus/00-foundation"
+      - "main"
+    paths:
+      - "src/klod/nexus/**"
+      - "src/klod/web/nexus.*"
+      - "scripts/nexus_*.py"
+      - "nexus/**"
+      - "tests/test_nexus_*.py"
+      - ".github/workflows/nexus-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install project test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]"
+      - name: Compile Python sources
+        run: python -m compileall -q src/klod/nexus scripts/nexus_*.py
+      - name: Validate JavaScript syntax
+        run: node --check src/klod/web/nexus.js
+      - name: Validate configuration
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          config = yaml.safe_load(Path("nexus/config/default.yaml").read_text())
+          assert config["learning"]["cycle_seconds"] == 3600
+          assert config["student"]["training_mode"] == "full_parameters"
+          assert config["student"]["expected_parameters"] >= 1_000_000_000
+          assert config["evaluation"]["minimum_examples"] >= 200
+          print("NEXUS configuration is valid")
+          PY
+      - name: Run NEXUS unit tests
+        run: pytest -q tests/test_nexus_*.py
+      - name: Verify no training artifacts are committed
+        run: |
+          if git ls-files | grep -E '(^|/)(checkpoint-|pytorch_model|model\.safetensors|optimizer\.pt)'; then
+            echo "Model checkpoints must be stored outside Git."
+            exit 1
+          fi
