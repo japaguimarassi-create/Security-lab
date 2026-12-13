@@ -8,7 +8,7 @@ The repository already contains KLOD's API, GPU Mesh workers, teacher-data revie
 
 - Student model: configurable open-weight model; initial candidate is `Qwen/Qwen3.5-4B-Base`.
 - Training: full-parameter updates. No LoRA/QLoRA adapter is treated as the final NEXUS training result.
-- Learning: a continuously mixed general-purpose stream from licensed corpora and reviewed teacher demonstrations.
+- Learning: a continuously mixed general-purpose stream from licensed corpora and reviewed teacher demonstrations. The current executable objective is causal language-model training; DPO/GRPO are not claimed as active until their loss implementations are integrated.
 - Teachers: local runtimes, compatible hosted APIs and explicitly authorized browser integrations.
 - Optimization: one uninterrupted time-boxed training run per 60-minute cycle. No fixed subject phases.
 - Evaluation: after each cycle, compare the candidate against the last promoted checkpoint using held-out tests and regression checks.
