@@ -137,6 +137,11 @@ def nexus_status():
     stable_checkpoint = state.get("stable_checkpoint")
     stable_local = bool(stable_checkpoint and Path(stable_checkpoint).is_dir())
 
+    cycle_state = state.get("state", state.get("status", "idle"))
+    cycle_index = int(state.get("cycle_index", 0))
+    cycle_seconds = int(state.get("cycle_seconds", os.getenv("NEXUS_CYCLE_SECONDS", "3600")))
+    stable_score = stable_metrics.get("overall_score")
+    non_improving_cycles = int(state.get("non_improving_cycles", 0))
     worker_online = False
     if NEXUS_INFERENCE_URL:
         try:
@@ -148,6 +153,11 @@ def nexus_status():
             model_stage = worker.get("model_stage", "base")
             stable_available = bool(worker.get("stable_available"))
             model_update_available = bool(worker.get("update_available"))
+            cycle_state = worker.get("state", cycle_state)
+            cycle_index = int(worker.get("cycle_index", cycle_index))
+            cycle_seconds = int(worker.get("cycle_seconds", cycle_seconds))
+            stable_score = worker.get("stable_score", stable_score)
+            non_improving_cycles = int(worker.get("non_improving_cycles", non_improving_cycles))
         except HTTPException:
             model_id = NEXUS_MODEL_ID
             model_ready = False
@@ -182,12 +192,12 @@ def nexus_status():
         "worker_online": worker_online,
         "target_parameters": 4_000_000_000,
         "training_mode": "full_parameters",
-        "cycle_seconds": int(state.get("cycle_seconds", os.getenv("NEXUS_CYCLE_SECONDS", "3600"))),
-        "state": state.get("state", state.get("status", "idle")),
-        "cycle_index": int(state.get("cycle_index", 0)),
+        "cycle_seconds": cycle_seconds,
+        "state": cycle_state,
+        "cycle_index": cycle_index,
         "stable_available": stable_available,
-        "stable_score": stable_metrics.get("overall_score"),
-        "non_improving_cycles": int(state.get("non_improving_cycles", 0)),
+        "stable_score": stable_score,
+        "non_improving_cycles": non_improving_cycles,
         "teacher_count": len(_teacher_metadata()),
     }
 
@@ -199,6 +209,8 @@ def nexus_teachers():
 
 @router.get("/cycles", dependencies=[Depends(require_nexus_key)])
 def nexus_cycles():
+    if NEXUS_INFERENCE_URL:
+        return _worker_request("/v1/nexus-worker/cycles")
     state = _state()
     history = state.get("history", [])
     if not isinstance(history, list):
