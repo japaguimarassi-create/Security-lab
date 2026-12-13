@@ -112,3 +112,18 @@ def test_nexus_chat_uses_dedicated_engine(monkeypatch, tmp_path):
     assert response.status_code == 200
     assert response.json()["choices"][0]["message"]["content"] == "NEXUS test response"
     assert response.json()["model"] == nexus_api.NEXUS_MODEL_ID
+
+
+
+def test_teacher_endpoint_includes_configured_chromium_teachers(monkeypatch, tmp_path):
+    api_client = client(monkeypatch, tmp_path)
+    monkeypatch.setenv(
+        "NEXUS_BROWSER_TEACHERS_JSON",
+        '[{"teacher_id":"browser-a","model":"web-chat","url":"https://chat.example.com","enabled":true}]',
+    )
+    response = api_client.get("/v1/nexus/teachers", headers={"X-API-Key": "test-key"})
+    assert response.status_code == 200
+    teachers = response.json()["teachers"]
+    browser = next(item for item in teachers if item["teacher_id"] == "browser-a")
+    assert browser["provider"] == "chromium-authorized"
+    assert browser["available"] is None
