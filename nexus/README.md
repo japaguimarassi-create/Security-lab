@@ -28,7 +28,10 @@ The project source code is not a trained checkpoint. NEXUS must not claim improv
 
 - [Branch plan](BRANCH_PLAN.md)
 - [Learning design](docs/learning-design.md)
+- [Operations and training commands](docs/OPERATIONS.md)
 - [Default configuration](config/default.yaml)
+- [Local teacher example](config/teachers.example.json)
+- [Authorized Chromium teacher example](config/browser-teachers.example.json)
 
 ## Existing KLOD functionality
 
