@@ -40,6 +40,8 @@ optimization:
 evaluation:
   heldout_dataset: data/eval/nexus_heldout.jsonl
   minimum_examples: 200
+  minimum_overall_score: 50.0
+  minimum_domain_score: 25.0
   compare_with_previous: true
   block_on_nan_or_inf: true
   block_on_general_regression: true
