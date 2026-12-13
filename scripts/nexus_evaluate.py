@@ -23,10 +23,18 @@ def load_examples(path: Path) -> list[dict[str, Any]]:
                 if not isinstance(prompt, str) or not prompt.strip():
                     raise ValueError(f"{path}:{line_number}: messages or prompt is required")
                 messages = [{"role": "user", "content": prompt}]
+            if not all(isinstance(item, dict) and item.get("role") in {"system", "user", "assistant"}
+                       and isinstance(item.get("content"), str) for item in messages):
+                raise ValueError(f"{path}:{line_number}: invalid chat messages")
+            if messages[-1].get("role") != "user":
+                raise ValueError(f"{path}:{line_number}: final message must be a user prompt")
             grader = row.get("grader")
             if not isinstance(grader, dict):
                 grader = {"type": "exact", "expected": row.get("expected")}
-            if grader.get("expected") is None and grader.get("type") != "regex":
+            if grader.get("type") == "regex":
+                if not isinstance(grader.get("pattern"), str) or not grader["pattern"]:
+                    raise ValueError(f"{path}:{line_number}: regex grader needs a pattern")
+            elif grader.get("expected") is None:
                 raise ValueError(f"{path}:{line_number}: deterministic expected answer is required")
             examples.append({
                 "messages": messages,
