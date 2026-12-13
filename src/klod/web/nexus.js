@@ -80,20 +80,47 @@ function renderConversation() {
 async function loadModelStatus() {
   if (!apiKey()) {
     setConnection(false, "Chave necessária");
+    $("load-model").hidden = true;
     return;
   }
   try {
-    const response = await fetch(apiBase() + "/v1/models", {
+    const response = await fetch(apiBase() + "/v1/nexus/status", {
       headers: {"X-API-Key": apiKey()}
     });
     if (!response.ok) throw new Error("API " + response.status);
     const data = await response.json();
-    const model = data.data?.[0]?.id || "Modelo conectado";
+    const model = data.model_id || "NEXUS";
     $("model-mini").textContent = model;
-    $("token-hint").textContent = model;
-    setConnection(true, "Conectado");
+    $("token-hint").textContent = data.model_ready ? model : "Modelo não carregado";
+    $("load-model").hidden = Boolean(data.model_ready);
+    setConnection(Boolean(data.model_ready), data.model_ready ? "Modelo pronto" : "Aguardando modelo");
   } catch (error) {
+    $("load-model").hidden = true;
     setConnection(false, "Backend indisponível");
+  }
+}
+
+async function loadNexusModel() {
+  if (!apiKey()) {
+    showSettings();
+    return;
+  }
+  const button = $("load-model");
+  button.disabled = true;
+  button.textContent = "Carregando...";
+  try {
+    const response = await fetch(apiBase() + "/v1/nexus/models/load", {
+      method: "POST",
+      headers: {"X-API-Key": apiKey()}
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "Falha ao carregar o modelo");
+    await loadModelStatus();
+  } catch (error) {
+    setConnection(false, error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Carregar modelo";
   }
 }
 
@@ -123,7 +150,7 @@ async function sendMessage(text) {
     specialist: selectedMode === "general" || selectedMode === "auto" ? null : selectedMode
   };
   try {
-    const response = await fetch(apiBase() + "/v1/chat/completions", {
+    const response = await fetch(apiBase() + "/v1/nexus/chat/completions", {
       method: "POST",
       headers: {"Content-Type": "application/json", "X-API-Key": apiKey()},
       body: JSON.stringify(requestBody)
@@ -216,4 +243,5 @@ try {
 }
 updateHistory();
 loadModelStatus();
+$("load-model").addEventListener("click", loadNexusModel);
 if (!apiKey()) showSettings();
