@@ -1,0 +1,22 @@
+[
+  {
+    "teacher_id": "local-qwen",
+    "model": "qwen3:8b",
+    "base_url": "http://127.0.0.1:11434",
+    "provider": "ollama",
+    "capabilities": ["general", "coding", "mathematics", "science"],
+    "local": true,
+    "enabled": true,
+    "timeout_seconds": 90
+  },
+  {
+    "teacher_id": "local-deepseek",
+    "model": "deepseek-r1:8b",
+    "base_url": "http://127.0.0.1:11434",
+    "provider": "ollama",
+    "capabilities": ["general", "reasoning", "mathematics", "coding"],
+    "local": true,
+    "enabled": true,
+    "timeout_seconds": 120
+  }
+]
