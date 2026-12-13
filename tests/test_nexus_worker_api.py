@@ -59,8 +59,9 @@ def test_worker_selects_promoted_checkpoint(monkeypatch, tmp_path):
         __import__("json").dumps({"stable_checkpoint": str(checkpoint)}),
         encoding="utf-8",
     )
+    monkeypatch.setattr(worker_api, "engine", FakeEngine(str(checkpoint.resolve())))
     response = client.post("/v1/nexus-worker/load", headers={"X-API-Key": "worker-test"})
-    assert response.status_code == 200
+    assert response.status_code == 200, response.text
     assert response.json()["model_stage"] == "stable"
     assert response.json()["model"] == str(checkpoint.resolve())
 
