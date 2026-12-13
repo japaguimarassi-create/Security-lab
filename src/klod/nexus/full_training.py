@@ -13,9 +13,9 @@ from typing import Any
 class FullTrainingConfig:
     model_id: str
     dataset_path: Path
+    output_dir: Path
     expected_parameters: int = 4_000_000_000
     parameter_tolerance: float = 0.20
-    output_dir: Path
     cycle_seconds: int = 3600
     max_sequence_length: int = 4096
     per_device_batch_size: int = 1
