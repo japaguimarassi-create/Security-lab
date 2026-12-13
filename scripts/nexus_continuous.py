@@ -39,6 +39,7 @@ def run(args) -> list[dict[str, Any]]:
         max_non_improving_cycles=int(optimization.get("max_consecutive_non_improving_cycles", 5)),
         minimum_absolute_score=float(evaluation.get("minimum_overall_score", 50.0)),
         minimum_domain_score=float(evaluation.get("minimum_domain_score", 25.0)),
+        minimum_examples=int(evaluation["minimum_examples"]),
     )
 
     def train(seconds: int, controls: dict[str, Any]) -> str:
