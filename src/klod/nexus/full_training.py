@@ -13,6 +13,8 @@ from typing import Any
 class FullTrainingConfig:
     model_id: str
     dataset_path: Path
+    expected_parameters: int = 4_000_000_000
+    parameter_tolerance: float = 0.20
     output_dir: Path
     cycle_seconds: int = 3600
     max_sequence_length: int = 4096
@@ -32,6 +34,10 @@ class FullTrainingConfig:
     def validate(self) -> None:
         if not self.model_id:
             raise ValueError("model_id is required")
+        if self.expected_parameters < 1:
+            raise ValueError("expected_parameters must be positive")
+        if not 0 <= self.parameter_tolerance < 1:
+            raise ValueError("parameter_tolerance must be in [0, 1)")
         if self.cycle_seconds < 60:
             raise ValueError("cycle_seconds must be at least 60")
         if self.max_sequence_length < 128:
@@ -157,6 +163,12 @@ def train_full_parameter_cycle(
         raise RuntimeError(
             f"Configured model has only {total_parameters:,} parameters; "
             "the NEXUS full-training target is a multi-billion-parameter model."
+        )
+    relative_error = abs(total_parameters - config.expected_parameters) / config.expected_parameters
+    if relative_error > config.parameter_tolerance:
+        raise RuntimeError(
+            f"Loaded model has {total_parameters:,} parameters, outside the configured "
+            f"{config.expected_parameters:,} target tolerance of {config.parameter_tolerance:.0%}."
         )
 
     class CycleBudgetCallback(TrainerCallback):
