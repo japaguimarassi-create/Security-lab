@@ -77,7 +77,6 @@ def train_full_parameter_cycle(
         from transformers import (
             AutoModelForCausalLM,
             AutoTokenizer,
-            DataCollatorForLanguageModeling,
             Trainer,
             TrainerCallback,
             TrainingArguments,
@@ -197,14 +196,19 @@ def train_full_parameter_cycle(
     fsdp = "full_shard auto_wrap" if config.use_fsdp and distributed else ""
     fsdp_config = None
     if fsdp:
-        layers = getattr(getattr(model, "model", None), "layers", None)
-        if layers is None or len(layers) == 0:
+        layer_classes = {
+            module.__class__.__name__
+            for module in model.modules()
+            if hasattr(module, "self_attn")
+            and (hasattr(module, "mlp") or hasattr(module, "feed_forward"))
+        }
+        if not layer_classes:
             raise RuntimeError(
-                "FSDP auto-wrap could not identify the model's transformer layer class"
+                "FSDP auto-wrap could not identify transformer decoder layers in this model"
             )
         fsdp_config = {
             "use_orig_params": True,
-            "transformer_layer_cls_to_wrap": [layers[0].__class__.__name__],
+            "transformer_layer_cls_to_wrap": sorted(layer_classes),
             "limit_all_gathers": True,
         }
 
@@ -236,11 +240,19 @@ def train_full_parameter_cycle(
         seed=config.seed,
         remove_unused_columns=True,
     )
+    class CausalPaddingCollator:
+        def __call__(self, features):
+            batch = tokenizer.pad(features, padding=True, return_tensors="pt")
+            labels = batch["input_ids"].clone()
+            labels[batch["attention_mask"] == 0] = -100
+            batch["labels"] = labels
+            return batch
+
     trainer = Trainer(
         model=model,
         args=train_args,
         train_dataset=tokenized,
-        data_collator=DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False),
+        data_collator=CausalPaddingCollator(),
         callbacks=[CycleBudgetCallback()],
     )
 
