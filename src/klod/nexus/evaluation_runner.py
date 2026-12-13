@@ -42,9 +42,16 @@ def grade_response(response: str, grader: dict[str, Any]) -> bool:
     return False
 
 
-def aggregate_evaluation(results: list[dict[str, Any]], minimum_examples: int = 200) -> dict[str, Any]:
+def aggregate_evaluation(
+    results: list[dict[str, Any]],
+    minimum_examples: int = 200,
+    minimum_overall_score: float = 50.0,
+    minimum_domain_score: float = 25.0,
+) -> dict[str, Any]:
     if minimum_examples < 1:
         raise ValueError("minimum_examples must be positive")
+    if not 0 <= minimum_overall_score <= 100 or not 0 <= minimum_domain_score <= 100:
+        raise ValueError("evaluation score thresholds must be between 0 and 100")
     if not results:
         raise ValueError("at least one evaluation result is required")
     domains: dict[str, list[bool]] = defaultdict(list)
@@ -58,12 +65,19 @@ def aggregate_evaluation(results: list[dict[str, Any]], minimum_examples: int = 
         domain: round(sum(values) / len(values) * 100, 4)
         for domain, values in sorted(domains.items())
     }
+    overall_score = round(correct / total * 100, 4)
+    absolute_pass = (
+        overall_score >= minimum_overall_score
+        and all(value >= minimum_domain_score for value in domain_scores.values())
+    )
     return {
-        "passed": total >= minimum_examples,
-        "overall_score": round(correct / total * 100, 4),
+        "passed": total >= minimum_examples and absolute_pass,
+        "overall_score": overall_score,
         "domain_scores": domain_scores,
         "example_count": total,
         "correct_count": correct,
         "minimum_examples": minimum_examples,
+        "minimum_overall_score": minimum_overall_score,
+        "minimum_domain_score": minimum_domain_score,
         "grader": "deterministic_holdout",
     }
