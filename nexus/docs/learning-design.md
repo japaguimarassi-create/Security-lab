@@ -28,8 +28,7 @@ There are no fixed internal subject phases. Periodic checkpoint writes are recov
 
 - Continued causal-language-model training builds broad distributional competence.
 - Supervised distillation transfers reviewed teacher demonstrations.
-- Preference optimization can improve response selection when chosen/rejected pairs are genuinely reviewed.
-- Verifiable reward learning is used only for tasks with reliable automatic graders.
+- The current executable trainer uses one causal-language-model loss over the mixed stream. Preference optimization (DPO) and verifiable reward learning (GRPO/RLVR) remain disabled until their dedicated loss implementations, data contracts and evaluation tests are integrated; they must never be represented as active merely because preference or reward metadata exists.
 - Replay preserves earlier competencies and reduces catastrophic forgetting.
 
 A method is enabled only when its data contract and loss implementation are present. The controller must never silently label ordinary SFT as DPO, GRPO or logit distillation.
