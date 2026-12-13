@@ -8,6 +8,8 @@ from klod.nexus import api as nexus_api
 
 def client(monkeypatch, tmp_path):
     monkeypatch.setenv("KLOD_API_KEY", "test-key")
+    monkeypatch.setattr(nexus_api, "NEXUS_INFERENCE_URL", "")
+    monkeypatch.setattr(nexus_api, "NEXUS_LOCAL_INFERENCE", True)
     monkeypatch.setenv("NEXUS_TEACHERS_JSON", json.dumps([
         {
             "teacher_id": "local-1", "model": "test-model",
@@ -71,6 +73,7 @@ def test_cycle_history_is_filtered(monkeypatch, tmp_path):
 
 class FakeNexusEngine:
     def __init__(self, loaded=False):
+        self.model_id = nexus_api.NEXUS_MODEL_ID
         self.loaded = loaded
         self.status = {"loading": False}
 
