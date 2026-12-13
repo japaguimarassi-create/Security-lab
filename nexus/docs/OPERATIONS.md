@@ -84,6 +84,26 @@ touch outputs/nexus/STOP
 
 Remove it to permit future runs. --max-cycles N can be used for a bounded run.
 
+## Persistent GPU inference worker
+
+Run the dedicated inference worker on a persistent GPU host that can access the same checkpoint storage used by the training controller:
+
+~~~bash
+export NEXUS_WORKER_API_KEY="replace-with-a-long-random-secret"
+export NEXUS_CONTROLLER_STATE_PATH="outputs/nexus/controller-state.json"
+uvicorn klod.nexus.worker_api:app --host 0.0.0.0 --port 8101
+~~~
+
+Place the worker behind HTTPS and restrict network access. Configure the web/API deployment with server-side secrets:
+
+- KLOD_API_KEY: browser-to-API authentication.
+- NEXUS_INFERENCE_URL: HTTPS base URL of the GPU worker.
+- NEXUS_WORKER_API_KEY: the same private worker secret, never exposed to the browser.
+
+The Vercel/API control plane forwards model loading and chat requests to this worker. It does not load the 4B model in a serverless function. For a single-machine GPU development setup only, NEXUS_LOCAL_INFERENCE=true enables in-process inference.
+
+Training and inference workers must share the controller state and promoted checkpoint through a mounted durable volume or a private artifact store. If they run on separate hosts, synchronize the checkpoint and controller state before loading the promoted version.
+
 ## Load the promoted model
 
 The API's /v1/nexus/models/load endpoint checks the controller state and loads the last promoted checkpoint when available. If no candidate has passed evaluation, it loads the configured base model. A base model is not a trained NEXUS release.
