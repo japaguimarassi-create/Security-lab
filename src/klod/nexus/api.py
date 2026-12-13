@@ -21,7 +21,7 @@ NEXUS_MAX_INPUT_TOKENS = int(os.getenv("NEXUS_MAX_INPUT_TOKENS", "8192"))
 nexus_engine = InferenceEngine(
     NEXUS_MODEL_ID,
     os.getenv("NEXUS_DEVICE_MAP", "auto"),
-    os.getenv("NEXUS_ADAPTER_PATH") or None,
+    None,
     NEXUS_MAX_INPUT_TOKENS,
 )
 
@@ -105,7 +105,7 @@ def nexus_status():
         "cycle_seconds": int(os.getenv("NEXUS_CYCLE_SECONDS", "3600")),
         "state": state.get("status", "idle"),
         "cycle_index": int(state.get("cycle_index", 0)),
-        "stable_available": bool(state.get("stable_checkpoint")),
+        "stable_available": bool(stable_checkpoint and Path(stable_checkpoint).is_dir()),
         "stable_score": stable_metrics.get("overall_score"),
         "non_improving_cycles": int(state.get("non_improving_cycles", 0)),
         "teacher_count": len(_teacher_metadata()),
@@ -153,7 +153,7 @@ async def load_nexus_model():
         nexus_engine = InferenceEngine(
             selected_model,
             os.getenv("NEXUS_DEVICE_MAP", "auto"),
-            os.getenv("NEXUS_ADAPTER_PATH") or None,
+            None,
             NEXUS_MAX_INPUT_TOKENS,
         )
     if not nexus_engine.loaded:
