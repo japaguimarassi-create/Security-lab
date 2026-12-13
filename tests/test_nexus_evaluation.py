@@ -42,3 +42,16 @@ def test_non_finite_score_is_rejected():
         "example_count": 250,
     })
     assert gate.passed is False
+
+
+
+def test_first_candidate_below_absolute_score_is_rejected():
+    gate = compare_evaluations(report(overall=49, general=49, coding=60))
+    assert gate.passed is False
+    assert "absolute minimum" in gate.reason
+
+
+def test_first_candidate_with_weak_domain_is_rejected():
+    gate = compare_evaluations(report(overall=70, general=70, coding=20))
+    assert gate.passed is False
+    assert "below the minimum score" in gate.reason
