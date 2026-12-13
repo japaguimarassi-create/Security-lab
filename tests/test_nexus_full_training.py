@@ -47,3 +47,11 @@ def test_full_training_config_rejects_invalid_parameter_tolerance(tmp_path):
     )
     with pytest.raises(ValueError, match="parameter_tolerance"):
         config.validate()
+
+
+
+def test_memory_estimate_accounts_for_fsdp_sharding():
+    single = estimate_full_parameter_memory_gib(4_000_000_000)
+    dual = estimate_full_parameter_memory_gib(4_000_000_000, shard_factor=2)
+    assert single == 56.71 or single == 56.72 or single == 56.70
+    assert dual < single
