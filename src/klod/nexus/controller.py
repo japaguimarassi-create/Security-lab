@@ -59,6 +59,7 @@ class ContinuousController:
                 "non_improving_cycles": 0,
                 "learning_rate": self.learning_rate,
                 "objective_weights": {},
+                "domain_weights": {},
                 "history": [],
             }
         try:
@@ -154,8 +155,8 @@ class ContinuousController:
                     continue
             if numeric:
                 _, weakest = min(numeric)
-                weights = state.setdefault("objective_weights", {})
-                weights[weakest] = min(0.5, float(weights.get(weakest, 0.1)) + 0.05)
+                weights = state.setdefault("domain_weights", {})
+                weights[weakest] = min(5.0, float(weights.get(weakest, 1.0)) * 1.25)
 
     def run_cycle(
         self,
@@ -178,6 +179,8 @@ class ContinuousController:
                 controls = {
                     "learning_rate": float(state.get("learning_rate", self.learning_rate)),
                     "objective_weights": dict(state.get("objective_weights", {})),
+                    "domain_weights": dict(state.get("domain_weights", {})),
+                    "resume_from_checkpoint": state.get("stable_checkpoint"),
                     "cycle_id": cycle_id,
                 }
                 candidate_path = train_fn(self.cycle_seconds, controls)
