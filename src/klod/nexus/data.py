@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import random
 from collections import defaultdict
 from pathlib import Path
@@ -92,6 +93,7 @@ def prepare_mixed_dataset(
     source_paths: list[Path],
     output_path: Path,
     objective_weights: dict[str, float] | None = None,
+    domain_weights: dict[str, float] | None = None,
     max_examples: int = 20000,
     max_repeats: int = 4,
     seed: int = 42,
@@ -137,8 +139,8 @@ def prepare_mixed_dataset(
     shuffled = {key: list(rows) for key, rows in buckets.items()}
     for rows in shuffled.values():
         rng.shuffle(rows)
-    cursors = {key: 0 for key in shuffled}
     repeats = {key: [0] * len(rows) for key, rows in shuffled.items()}
+    domain_weights = domain_weights or {}
     available = set(shuffled)
     target = min(max_examples, sum(len(rows) for rows in shuffled.values()) * max_repeats)
     mixed: list[dict[str, Any]] = []
@@ -153,16 +155,28 @@ def prepare_mixed_dataset(
             probabilities = [value / probability_sum for value in probabilities]
         objective = rng.choices(choices, weights=probabilities, k=1)[0]
         rows = shuffled[objective]
-        cursor = cursors[objective] % len(rows)
-        if repeats[objective][cursor] >= max_repeats:
+        available_indices = [
+            index for index, count in enumerate(repeats[objective])
+            if count < max_repeats
+        ]
+        if not available_indices:
             available.remove(objective)
             continue
-        row = dict(rows[cursor])
+        row_weights = []
+        for index in available_indices:
+            domain = str(rows[index].get("domain") or "general")
+            weight = float(domain_weights.get(domain, 1.0))
+            if not math.isfinite(weight) or weight < 0:
+                raise ValueError("domain weights must be finite and non-negative")
+            row_weights.append(weight)
+        if sum(row_weights) <= 0:
+            row_weights = [1.0] * len(available_indices)
+        selected_index = rng.choices(available_indices, weights=row_weights, k=1)[0]
+        row = dict(rows[selected_index])
         row["objective"] = objective
         row["nexus_mix_seed"] = seed
         mixed.append(row)
-        repeats[objective][cursor] += 1
-        cursors[objective] += 1
+        repeats[objective][selected_index] += 1
         if all(count >= max_repeats for count in repeats[objective]):
             available.remove(objective)
 
@@ -184,5 +198,6 @@ def prepare_mixed_dataset(
         "rejected": rejected,
         "objective_counts": dict(counts),
         "objective_weights": normalized,
+        "domain_weights": {str(key): float(value) for key, value in domain_weights.items()},
         "seed": seed,
     }
