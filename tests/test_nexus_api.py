@@ -66,3 +66,49 @@ def test_cycle_history_is_filtered(monkeypatch, tmp_path):
     assert response.status_code == 200
     assert "candidate_checkpoint" not in response.text
     assert "/private/path" not in response.text
+
+
+
+class FakeNexusEngine:
+    def __init__(self, loaded=False):
+        self.loaded = loaded
+        self.status = {"loading": False}
+
+    def load(self):
+        self.loaded = True
+
+    def generate(self, messages, max_tokens, temperature, top_p):
+        return "NEXUS test response", 12, 4
+
+
+def test_status_reports_actual_nexus_model_state(monkeypatch, tmp_path):
+    api_client = client(monkeypatch, tmp_path)
+    monkeypatch.setattr(nexus_api, "nexus_engine", FakeNexusEngine(loaded=False))
+    response = api_client.get("/v1/nexus/status", headers={"X-API-Key": "test-key"})
+    assert response.status_code == 200
+    assert response.json()["model_ready"] is False
+    assert response.json()["training_mode"] == "full_parameters"
+
+
+def test_nexus_chat_requires_loaded_model(monkeypatch, tmp_path):
+    api_client = client(monkeypatch, tmp_path)
+    monkeypatch.setattr(nexus_api, "nexus_engine", FakeNexusEngine(loaded=False))
+    response = api_client.post(
+        "/v1/nexus/chat/completions",
+        headers={"X-API-Key": "test-key"},
+        json={"messages": [{"role": "user", "content": "Hello"}]},
+    )
+    assert response.status_code == 503
+
+
+def test_nexus_chat_uses_dedicated_engine(monkeypatch, tmp_path):
+    api_client = client(monkeypatch, tmp_path)
+    monkeypatch.setattr(nexus_api, "nexus_engine", FakeNexusEngine(loaded=True))
+    response = api_client.post(
+        "/v1/nexus/chat/completions",
+        headers={"X-API-Key": "test-key"},
+        json={"messages": [{"role": "user", "content": "Hello"}]},
+    )
+    assert response.status_code == 200
+    assert response.json()["choices"][0]["message"]["content"] == "NEXUS test response"
+    assert response.json()["model"] == nexus_api.NEXUS_MODEL_ID
