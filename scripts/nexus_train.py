@@ -24,6 +24,7 @@ def main():
         dataset_path=args.dataset,
         output_dir=args.output,
         expected_parameters=int(student.get("expected_parameters", 4_000_000_000)),
+        parameter_tolerance=float(student.get("parameter_tolerance", 0.20)),
         cycle_seconds=int(learning["cycle_seconds"]),
         max_sequence_length=int(student["max_sequence_length"]),
         per_device_batch_size=int(optimization.get("per_device_batch_size", 1)),
