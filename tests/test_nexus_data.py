@@ -16,6 +16,7 @@ def teacher_record(index):
         "provenance": {
             "source_type": "teacher_demonstration",
             "license_status": "approved",
+            "license_reference": "reviewed provider terms",
         },
         "review": {"status": "approved"},
         "training_eligible": True,
