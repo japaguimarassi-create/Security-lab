@@ -4,7 +4,12 @@
     "model": "qwen3:8b",
     "base_url": "http://127.0.0.1:11434",
     "provider": "ollama",
-    "capabilities": ["general", "coding", "mathematics", "science"],
+    "capabilities": [
+      "general",
+      "coding",
+      "mathematics",
+      "science"
+    ],
     "local": true,
     "enabled": true,
     "timeout_seconds": 90
@@ -14,9 +19,42 @@
     "model": "deepseek-r1:8b",
     "base_url": "http://127.0.0.1:11434",
     "provider": "ollama",
-    "capabilities": ["general", "reasoning", "mathematics", "coding"],
+    "capabilities": [
+      "general",
+      "reasoning",
+      "mathematics",
+      "coding"
+    ],
     "local": true,
     "enabled": true,
     "timeout_seconds": 120
+  },
+  {
+    "teacher_id": "local-lm-studio",
+    "model": "your-installed-model",
+    "base_url": "http://127.0.0.1:1234/v1",
+    "provider": "openai-compatible",
+    "capabilities": [
+      "general",
+      "coding",
+      "mathematics"
+    ],
+    "local": true,
+    "enabled": false,
+    "timeout_seconds": 90
+  },
+  {
+    "teacher_id": "local-llama-cpp",
+    "model": "your-installed-model",
+    "base_url": "http://127.0.0.1:8080/v1",
+    "provider": "openai-compatible",
+    "capabilities": [
+      "general",
+      "coding",
+      "mathematics"
+    ],
+    "local": true,
+    "enabled": false,
+    "timeout_seconds": 90
   }
 ]
