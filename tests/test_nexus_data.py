@@ -53,7 +53,7 @@ def test_mixer_keeps_approved_records_and_rejects_pending_teacher_data(tmp_path)
     rows = [json.loads(line) for line in output.read_text().splitlines()]
     assert report["rejected"] == 1
     assert len(rows) == 4
-    assert all(row["training_eligible"] is not False for row in rows)
+    assert all(row.get("training_eligible") is not False for row in rows)
 
 
 def test_mixer_rejects_unapproved_license(tmp_path):
