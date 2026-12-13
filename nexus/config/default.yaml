@@ -1,0 +1,66 @@
+project:
+  name: NEXUS
+  version: 0.1.0
+  locale: pt-BR
+
+student:
+  model_id: Qwen/Qwen3.5-4B-Base
+  expected_parameters: 4000000000
+  training_mode: full_parameters
+  quantization: null
+  trust_remote_code: false
+  max_sequence_length: 4096
+
+learning:
+  cycle_seconds: 3600
+  max_cycles: null
+  stop_on_operator_request: true
+  mixed_stream: true
+  replay_previous_examples: true
+  deduplicate_examples: true
+  require_provenance: true
+  require_review_for_unverifiable_claims: true
+  objectives:
+    continued_pretraining: 0.20
+    supervised_distillation: 0.55
+    preference_optimization: 0.15
+    verifiable_reward_learning: 0.10
+  adaptive_objective_weights: true
+
+optimization:
+  optimizer: adamw_torch
+  learning_rate: 0.00001
+  weight_decay: 0.1
+  gradient_clip_norm: 1.0
+  warmup_ratio: 0.03
+  gradient_checkpointing: true
+  mixed_precision: bf16
+  distributed_backend: fsdp
+  checkpoint_interval_minutes: 10
+  max_consecutive_non_improving_cycles: 5
+
+evaluation:
+  heldout_dataset: data/eval/nexus_heldout.jsonl
+  minimum_examples: 200
+  compare_with_previous: true
+  block_on_nan_or_inf: true
+  block_on_general_regression: true
+  max_domain_regression_points: 2.0
+  require_multiple_successive_passes_for_release: 3
+
+teachers:
+  discovery_enabled: true
+  browser_fallback_enabled: true
+  browser_requires_user_authorization: true
+  prefer_openai_compatible_api: true
+  max_parallel_requests: 8
+  default_timeout_seconds: 90
+  minimum_reliability_score: 0.55
+  store_provider_logits_when_available: true
+
+storage:
+  checkpoint_root: outputs/nexus/checkpoints
+  candidate_root: outputs/nexus/candidates
+  metrics_root: outputs/nexus/metrics
+  datasets_root: data/nexus
+  keep_last_checkpoints: 5
