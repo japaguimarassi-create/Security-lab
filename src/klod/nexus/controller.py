@@ -27,6 +27,7 @@ class ContinuousController:
         max_non_improving_cycles: int = 5,
         minimum_absolute_score: float = 50.0,
         minimum_domain_score: float = 25.0,
+        minimum_examples: int = 200,
     ) -> None:
         if cycle_seconds < 60:
             raise ValueError("cycle_seconds must be at least 60")
@@ -47,6 +48,9 @@ class ContinuousController:
             raise ValueError("absolute score thresholds must be between 0 and 100")
         self.minimum_absolute_score = minimum_absolute_score
         self.minimum_domain_score = minimum_domain_score
+        if minimum_examples < 1:
+            raise ValueError("minimum_examples must be positive")
+        self.minimum_examples = minimum_examples
 
     def _read_state(self) -> dict[str, Any]:
         if not self.state_path.is_file():
@@ -98,6 +102,9 @@ class ContinuousController:
 
     def _passes(self, candidate: dict[str, Any], stable: dict[str, Any] | None) -> bool:
         if candidate.get("passed") is not True:
+            return False
+        examples = candidate.get("example_count")
+        if not isinstance(examples, int) or isinstance(examples, bool) or examples < self.minimum_examples:
             return False
         try:
             score = float(candidate["overall_score"])
