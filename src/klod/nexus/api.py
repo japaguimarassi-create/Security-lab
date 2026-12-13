@@ -15,7 +15,7 @@ from klod.engine import InferenceEngine
 
 router = APIRouter()
 STATE_PATH = Path(os.getenv("NEXUS_STATE_PATH", "outputs/nexus/controller-state.json"))
-NEXUS_MODEL_ID = os.getenv("NEXUS_MODEL_ID", "Qwen/Qwen3.5-4B-Base")
+NEXUS_MODEL_ID = os.getenv("NEXUS_MODEL_ID", "Qwen/Qwen3-4B-Base")
 NEXUS_MAX_TOKENS = int(os.getenv("NEXUS_MAX_NEW_TOKENS", "1024"))
 NEXUS_MAX_INPUT_TOKENS = int(os.getenv("NEXUS_MAX_INPUT_TOKENS", "8192"))
 nexus_engine = InferenceEngine(
