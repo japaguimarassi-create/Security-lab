@@ -20,6 +20,7 @@ def test_first_passing_candidate_is_promoted(tmp_path):
         evaluate_fn=lambda candidate, stable: {
             "passed": True, "overall_score": 70.0,
             "domain_scores": {"general": 70.0, "coding": 65.0},
+            "example_count": 250,
         },
         promote_fn=promoted.append,
         rollback_fn=lambda stable: None,
@@ -48,6 +49,7 @@ def test_regression_is_rolled_back_and_learning_rate_reduced(tmp_path):
         evaluate_fn=lambda candidate, stable: {
             "passed": True, "overall_score": 71.0,
             "domain_scores": {"general": 72.0, "coding": 60.0},
+            "example_count": 250,
         },
         promote_fn=lambda candidate: None,
         rollback_fn=rolled_back.append,
@@ -130,6 +132,7 @@ def test_controller_rejects_non_finite_domain_scores(tmp_path):
             "passed": True,
             "overall_score": 75.0,
             "domain_scores": {"general": float("nan")},
+            "example_count": 250,
         },
         promote_fn=lambda candidate: None,
         rollback_fn=lambda stable: None,
@@ -146,6 +149,7 @@ def test_first_candidate_must_meet_absolute_quality_threshold(tmp_path):
             "passed": True,
             "overall_score": 49.0,
             "domain_scores": {"general": 60.0},
+            "example_count": 250,
         },
         promote_fn=lambda candidate: None,
         rollback_fn=lambda stable: None,
