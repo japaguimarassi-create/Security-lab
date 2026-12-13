@@ -21,6 +21,7 @@ from klod.memory import MemoryStore
 from klod.planner import build_planner_messages, parse_action_plan
 from klod.specialists import get_specialist, list_specialists, route_message
 from klod.mesh import api as mesh_api
+from klod.nexus import api as nexus_api
 
 logger = logging.getLogger("klod.api")
 APP_NAME = os.getenv("KLOD_APP_NAME", "Klod")
@@ -51,7 +52,9 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title=APP_NAME, version=__version__)
 WEB_ROOT = Path(__file__).resolve().parent / "web"
 app.include_router(mesh_api.router, prefix="/v1/mesh")
+app.include_router(nexus_api.router, prefix="/v1/nexus")
 app.mount("/mesh-assets", StaticFiles(directory=WEB_ROOT), name="mesh-assets")
+app.mount("/nexus-assets", StaticFiles(directory=WEB_ROOT), name="nexus-assets")
 
 
 @app.get("/", include_in_schema=False)
@@ -61,6 +64,16 @@ def home():
 @app.get("/mesh", include_in_schema=False)
 def mesh_dashboard():
     return FileResponse(WEB_ROOT / "index.html")
+
+
+@app.get("/nexus", include_in_schema=False)
+def nexus_home():
+    return FileResponse(WEB_ROOT / "nexus.html")
+
+
+@app.get("/nexus/lab", include_in_schema=False)
+def nexus_lab():
+    return FileResponse(WEB_ROOT / "nexus-lab.html")
 
 @app.get("/healthz", include_in_schema=False)
 def healthz():
