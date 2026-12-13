@@ -39,7 +39,7 @@ def test_review_exports_approved_record(tmp_path, monkeypatch):
         "training_eligible": False,
     }
     source.write_text(json.dumps(record) + "\n", encoding="utf-8")
-    replies = iter(["y", "y"])
+    replies = iter(["y", "y", "https://provider.example/terms"])
     monkeypatch.setattr("builtins.input", lambda _: next(replies))
     approved, rejected = review_file(source, destination, "reviewer-a")
     exported = json.loads(destination.read_text(encoding="utf-8").splitlines()[0])
@@ -47,4 +47,5 @@ def test_review_exports_approved_record(tmp_path, monkeypatch):
     assert rejected == 0
     assert exported["training_eligible"] is True
     assert exported["provenance"]["license_status"] == "approved"
+    assert exported["provenance"]["license_reference"] == "https://provider.example/terms"
     assert exported["review"]["reviewer"] == "reviewer-a"
