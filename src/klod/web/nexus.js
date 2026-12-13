@@ -91,10 +91,12 @@ async function loadModelStatus() {
     const data = await response.json();
     const model = data.model_id || "NEXUS";
     $("model-mini").textContent = model;
-    $("token-hint").textContent = data.model_ready ? model : "Modelo não carregado";
+    $("token-hint").textContent = data.model_ready
+      ? data.model_stage === "stable" ? "Checkpoint estável" : "Modelo-base (não treinado)"
+      : "Modelo não carregado";
     $("load-model").hidden = Boolean(data.model_ready && !data.model_update_available);
-    $("load-model").textContent = data.model_update_available ? "Carregar versão estável" : "Carregar modelo";
-    setConnection(Boolean(data.model_ready && !data.model_update_available), data.model_update_available ? "Nova versão disponível" : data.model_ready ? "Modelo pronto" : "Aguardando modelo");
+    $("load-model").textContent = data.model_update_available ? "Carregar versão estável" : data.model_stage === "base" ? "Carregar modelo-base" : "Carregar modelo";
+    setConnection(Boolean(data.model_ready && !data.model_update_available), data.model_update_available ? "Nova versão disponível" : data.model_ready ? data.model_stage === "stable" ? "Modelo estável" : "Base carregada (teste)" : "Aguardando modelo");
   } catch (error) {
     $("load-model").hidden = true;
     setConnection(false, "Backend indisponível");
