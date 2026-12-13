@@ -82,3 +82,56 @@ def test_controller_stops_after_configured_non_improving_cycles(tmp_path):
     state["non_improving_cycles"] = 2
     current._write_state(state)
     assert current.should_continue() is False
+
+
+
+def test_run_forever_repeats_cycles_until_limit(tmp_path):
+    current = controller(tmp_path)
+    calls = []
+    score = {"value": 70.0}
+
+    def train(seconds, controls):
+        calls.append(seconds)
+        return f"candidate-{len(calls)}"
+
+    def evaluate(candidate, stable):
+        score["value"] += 0.2
+        return {
+            "passed": True,
+            "overall_score": score["value"],
+            "domain_scores": {"general": score["value"]},
+            "example_count": 250,
+        }
+
+    results = current.run_forever(
+        train_fn=train,
+        evaluate_fn=evaluate,
+        promote_fn=lambda candidate: None,
+        rollback_fn=lambda stable: None,
+        max_cycles=3,
+    )
+    assert len(results) == 3
+    assert calls == [3600, 3600, 3600]
+    assert all(item["decision"] == "promoted" for item in results)
+
+
+def test_controller_rejects_non_finite_domain_scores(tmp_path):
+    current = controller(tmp_path)
+    state = current.status()
+    state["stable_checkpoint"] = "stable-a"
+    state["stable_metrics"] = {
+        "overall_score": 70.0,
+        "domain_scores": {"general": 70.0},
+    }
+    current._write_state(state)
+    result = current.run_cycle(
+        train_fn=lambda seconds, controls: "candidate-a",
+        evaluate_fn=lambda candidate, stable: {
+            "passed": True,
+            "overall_score": 75.0,
+            "domain_scores": {"general": float("nan")},
+        },
+        promote_fn=lambda candidate: None,
+        rollback_fn=lambda stable: None,
+    )
+    assert result["decision"] == "rejected"
