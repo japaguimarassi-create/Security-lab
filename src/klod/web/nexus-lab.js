@@ -39,10 +39,14 @@ function renderTeachers(teachers) {
     identity.append(name, meta);
     const score = document.createElement("div");
     score.className = "teacher-score";
-    score.textContent = "Confiabilidade " + Math.round((teacher.reliability || 0) * 100) + "%";
+    score.textContent = teacher.reliability === null || teacher.reliability === undefined
+      ? "Saúde não medida"
+      : "Confiabilidade " + Math.round(teacher.reliability * 100) + "%";
     const status = document.createElement("div");
-    status.className = "teacher-status " + (teacher.available && teacher.enabled ? "available" : "unavailable");
-    status.textContent = teacher.available && teacher.enabled ? "DISPONÍVEL" : "INDISPONÍVEL";
+    const available = teacher.available === true && teacher.enabled;
+    const unavailable = teacher.available === false || !teacher.enabled;
+    status.className = "teacher-status " + (available ? "available" : unavailable ? "unavailable" : "");
+    status.textContent = available ? "DISPONÍVEL" : unavailable ? "INDISPONÍVEL" : "CONFIGURADO";
     row.append(identity, score, status);
     root.append(row);
   }
