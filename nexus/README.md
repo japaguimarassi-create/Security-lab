@@ -6,7 +6,7 @@ The repository already contains KLOD's API, GPU Mesh workers, teacher-data revie
 
 ## Product contract
 
-- Student model: configurable open-weight model; initial candidate is `Qwen/Qwen3.5-4B-Base`.
+- Student model: configurable open-weight model; initial candidate is [Qwen3-4B-Base](https://huggingface.co/Qwen/Qwen3-4B-Base), a text-only causal model with exactly 4.0B parameters.
 - Training: full-parameter updates. No LoRA/QLoRA adapter is treated as the final NEXUS training result.
 - Learning: a continuously mixed general-purpose stream from licensed corpora and reviewed teacher demonstrations. The current executable objective is causal language-model training; DPO/GRPO are not claimed as active until their loss implementations are integrated.
 - Teachers: local runtimes, compatible hosted APIs and explicitly authorized browser integrations.
