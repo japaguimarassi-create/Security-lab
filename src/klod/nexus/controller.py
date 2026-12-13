@@ -25,6 +25,8 @@ class ContinuousController:
         minimum_improvement: float = 0.05,
         max_domain_regression: float = 2.0,
         max_non_improving_cycles: int = 5,
+        minimum_absolute_score: float = 50.0,
+        minimum_domain_score: float = 25.0,
     ) -> None:
         if cycle_seconds < 60:
             raise ValueError("cycle_seconds must be at least 60")
@@ -41,6 +43,10 @@ class ContinuousController:
         self.minimum_improvement = minimum_improvement
         self.max_domain_regression = max_domain_regression
         self.max_non_improving_cycles = max_non_improving_cycles
+        if not 0 <= minimum_absolute_score <= 100 or not 0 <= minimum_domain_score <= 100:
+            raise ValueError("absolute score thresholds must be between 0 and 100")
+        self.minimum_absolute_score = minimum_absolute_score
+        self.minimum_domain_score = minimum_domain_score
 
     def _read_state(self) -> dict[str, Any]:
         if not self.state_path.is_file():
@@ -96,8 +102,18 @@ class ContinuousController:
             score = float(candidate["overall_score"])
         except (KeyError, TypeError, ValueError):
             return False
-        if not 0 <= score <= 100:
+        if not math.isfinite(score) or not self.minimum_absolute_score <= score <= 100:
             return False
+        candidate_domains = candidate.get("domain_scores", {})
+        if not isinstance(candidate_domains, dict) or not candidate_domains:
+            return False
+        for domain_score in candidate_domains.values():
+            try:
+                value = float(domain_score)
+            except (TypeError, ValueError):
+                return False
+            if not math.isfinite(value) or not self.minimum_domain_score <= value <= 100:
+                return False
         if stable is None:
             return True
         try:
@@ -106,7 +122,6 @@ class ContinuousController:
             return False
         if score < stable_score + self.minimum_improvement:
             return False
-        candidate_domains = candidate.get("domain_scores", {})
         stable_domains = stable.get("domain_scores", {})
         if not isinstance(candidate_domains, dict) or not isinstance(stable_domains, dict):
             return False
