@@ -135,3 +135,20 @@ def test_controller_rejects_non_finite_domain_scores(tmp_path):
         rollback_fn=lambda stable: None,
     )
     assert result["decision"] == "rejected"
+
+
+
+def test_first_candidate_must_meet_absolute_quality_threshold(tmp_path):
+    current = controller(tmp_path)
+    result = current.run_cycle(
+        train_fn=lambda seconds, controls: "weak-candidate",
+        evaluate_fn=lambda candidate, stable: {
+            "passed": True,
+            "overall_score": 49.0,
+            "domain_scores": {"general": 60.0},
+        },
+        promote_fn=lambda candidate: None,
+        rollback_fn=lambda stable: None,
+    )
+    assert result["decision"] == "rejected"
+    assert current.status()["stable_checkpoint"] is None
