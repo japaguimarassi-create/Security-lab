@@ -13,3 +13,5 @@ Install the optional browser extra and configure NEXUS_BROWSER_TEACHERS_JSON. Ea
 ## Data integrity
 
 All collected answers are pending. A human must review answer quality and verify the provider's terms and training rights, then record a license or policy reference. Only reviewed records become eligible for training.
+
+The review exporter writes an approved dataset only when at least one candidate passes both checks.
