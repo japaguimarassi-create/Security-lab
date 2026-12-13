@@ -151,6 +151,20 @@ def train_full_parameter_cycle(
         model.enable_input_require_grads()
 
     total_parameters = sum(parameter.numel() for parameter in model.parameters())
+    if cuda_available:
+        world_size = int(os.getenv("WORLD_SIZE", "1"))
+        shard_factor = world_size if config.use_fsdp and distributed else 1
+        required_gib = estimate_full_parameter_memory_gib(
+            total_parameters, shard_factor=shard_factor
+        )
+        free_bytes, total_bytes = torch.cuda.mem_get_info()
+        free_gib = free_bytes / (1024 ** 3)
+        if required_gib > free_gib:
+            raise RuntimeError(
+                f"Insufficient free GPU memory for full-parameter training: "
+                f"estimated {required_gib:.2f} GiB required, {free_gib:.2f} GiB free "
+                f"on this worker (world size {world_size})."
+            )
     trainable_parameters = 0
     for parameter in model.parameters():
         parameter.requires_grad_(True)
@@ -290,12 +304,15 @@ def train_full_parameter_cycle(
 def estimate_full_parameter_memory_gib(parameter_count: int, bytes_per_parameter: int = 2,
                                        optimizer_bytes_per_parameter: int = 8,
                                        gradient_bytes_per_parameter: int = 2,
-                                       activation_reserve_gib: float = 12.0) -> float:
+                                       activation_reserve_gib: float = 12.0,
+                                       shard_factor: int = 1) -> float:
     if parameter_count <= 0 or min(bytes_per_parameter, optimizer_bytes_per_parameter,
-                                   gradient_bytes_per_parameter) <= 0:
+                                   gradient_bytes_per_parameter, shard_factor) <= 0:
         raise ValueError("Parameter count and memory factors must be positive")
+    if not math.isfinite(activation_reserve_gib) or activation_reserve_gib < 0:
+        raise ValueError("activation_reserve_gib must be finite and non-negative")
     model = parameter_count * bytes_per_parameter
     optimizer = parameter_count * optimizer_bytes_per_parameter
     gradients = parameter_count * gradient_bytes_per_parameter
-    gib = (model + optimizer + gradients) / (1024 ** 3) + activation_reserve_gib
+    gib = (model + optimizer + gradients) / (1024 ** 3 * shard_factor) + activation_reserve_gib
     return round(gib, 2)
