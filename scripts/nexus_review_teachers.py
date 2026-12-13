@@ -24,7 +24,8 @@ def review_file(source: Path, destination: Path, reviewer: str) -> tuple[int, in
                     print(f"\n{message['role'].upper()}:\n{message['content']}")
             content_ok = input("Is the answer accurate and useful? [y/N] ").strip().lower() == "y"
             terms_ok = input("Have the provider terms and training rights been checked? [y/N] ").strip().lower() == "y"
-            if not content_ok or not terms_ok:
+            license_reference = input("Provider license/terms reference (URL or policy name): ").strip() if terms_ok else ""
+            if not content_ok or not terms_ok or not license_reference:
                 rejected += 1
                 continue
             record["review"] = {
@@ -33,6 +34,7 @@ def review_file(source: Path, destination: Path, reviewer: str) -> tuple[int, in
                 "reviewed_at": datetime.now(timezone.utc).isoformat(),
             }
             record["provenance"]["license_status"] = "approved"
+            record["provenance"]["license_reference"] = license_reference
             record["training_eligible"] = True
             output_handle.write(json.dumps(record, ensure_ascii=False) + "\n")
             approved += 1
