@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import time
 import uuid
@@ -115,6 +116,10 @@ class ContinuousController:
             try:
                 new_score = float(candidate_domains[domain])
                 previous_score = float(old_score)
+                if not math.isfinite(new_score) or not 0 <= new_score <= 100:
+                    return False
+                if not math.isfinite(previous_score) or not 0 <= previous_score <= 100:
+                    return False
             except (TypeError, ValueError):
                 return False
             if new_score < previous_score - self.max_domain_regression:
@@ -216,3 +221,34 @@ class ContinuousController:
 
     def status(self) -> dict[str, Any]:
         return self._read_state()
+
+
+    def run_forever(
+        self,
+        train_fn: Callable[[int, dict[str, Any]], str],
+        evaluate_fn: Callable[[str, str | None], dict[str, Any]],
+        promote_fn: Callable[[str], None],
+        rollback_fn: Callable[[str | None], None],
+        max_cycles: int | None = None,
+        stop_requested: Callable[[], bool] | None = None,
+        on_cycle: Callable[[dict[str, Any]], None] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Run complete 60-minute cycles until stopped or the quality guard trips."""
+        if max_cycles is not None and max_cycles < 1:
+            raise ValueError("max_cycles must be positive when provided")
+        results: list[dict[str, Any]] = []
+        while self.should_continue():
+            if max_cycles is not None and len(results) >= max_cycles:
+                break
+            if stop_requested is not None and stop_requested():
+                break
+            result = self.run_cycle(
+                train_fn=train_fn,
+                evaluate_fn=evaluate_fn,
+                promote_fn=promote_fn,
+                rollback_fn=rollback_fn,
+            )
+            results.append(result)
+            if on_cycle is not None:
+                on_cycle(result)
+        return results
