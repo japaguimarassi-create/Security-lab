@@ -99,7 +99,7 @@ def nexus_status():
         "model_ready": nexus_engine.loaded,
         "model_loading": nexus_engine.status["loading"],
         "model_update_available": target_model != current_model,
-        "model_stage": "stable" if target_model != NEXUS_MODEL_ID or stable_checkpoint else "base",
+        "model_stage": "stable" if target_model != NEXUS_MODEL_ID else "base",
         "target_parameters": 4_000_000_000,
         "training_mode": "full_parameters",
         "cycle_seconds": int(os.getenv("NEXUS_CYCLE_SECONDS", "3600")),
