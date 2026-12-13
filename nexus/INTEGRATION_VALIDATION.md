@@ -7,3 +7,5 @@ The validation target is the full foundation tree, not an isolated feature branc
 No model download or GPU training is expected in CI. Full-parameter training and quality certification remain separate GPU-worker operations.
 
 Validation is rerun against the current foundation head after model selection and GPU-memory preflight changes.
+
+Validation includes the persistent GPU inference worker and the Vercel-to-worker proxy contract.
