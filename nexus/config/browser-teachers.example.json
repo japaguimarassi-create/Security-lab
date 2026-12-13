@@ -1,0 +1,14 @@
+[
+  {
+    "teacher_id": "authorized-browser-provider",
+    "model": "provider-web-chat",
+    "url": "https://chat.example.com",
+    "allowed_domains": ["chat.example.com"],
+    "input_selector": "textarea",
+    "submit_selector": "button[type=submit]",
+    "response_selector": ".assistant-message",
+    "profile_dir": "data/browser/provider-profile",
+    "timeout_seconds": 120,
+    "enabled": false
+  }
+]
