@@ -73,6 +73,8 @@ def validate_training_record(row: dict[str, Any]) -> str:
             not isinstance(review, dict)
             or review.get("status") != "approved"
             or provenance.get("license_status") != "approved"
+            or not isinstance(provenance.get("license_reference"), str)
+            or not provenance.get("license_reference").strip()
             or row.get("training_eligible") is not True
         ):
             raise DatasetValidationError("teacher demonstrations require content and license approval")
