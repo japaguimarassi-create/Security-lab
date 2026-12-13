@@ -1,0 +1,54 @@
+:root{color-scheme:dark;--bg:#0b0b10;--panel:#121119;--panel2:#17151f;--line:#292532;--text:#f0edf6;--muted:#8e899a;--purple:#b8a0f7;--green:#83d8ad;--red:#f08b9a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#241b34 0,#0b0b10 52%);color:var(--text);font:13px Inter,system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.lab-shell{min-height:100vh}
+.lab-topbar{height:64px;padding:0 max(20px,calc((100vw - 1180px)/2));display:flex;align-items:center;gap:30px;border-bottom:1px solid #25212e;background:#0c0b11eF;position:sticky;top:0;z-index:2;backdrop-filter:blur(14px)}
+.lab-brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.13em}
+.brand-mark{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,#c1a7ff,#7253b5);color:#fff}
+.lab-crumb{display:flex;gap:10px;align-items:center;color:#898395;font:10px monospace;letter-spacing:.12em}
+.lab-crumb strong{color:#e9e3f3;font-weight:500}
+.lab-actions{margin-left:auto;display:flex;align-items:center;gap:15px}
+.lab-actions a,.lab-actions button{font-size:10px;color:#c9c1d4}
+.lab-actions button{border:1px solid #514365;background:#211b2b;padding:8px 12px;border-radius:8px}
+.api-state{font-size:10px;color:var(--muted)}
+.api-state.online{color:var(--green)}
+.lab-main{width:min(1120px,calc(100% - 36px));margin:0 auto;padding:42px 0 28px}
+.lab-heading{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:30px}
+.eyebrow{font:9px monospace;letter-spacing:.2em;color:#9f8bc5}
+h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.05em;margin:10px 0}
+h1 em{font-style:normal;color:var(--purple)}
+.lab-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+.lab-model{display:flex;align-items:center;gap:12px;padding:13px 16px;border:1px solid #3b304d;border-radius:13px;background:linear-gradient(140deg,#211a2e,#14121a);min-width:220px}
+.model-orb{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:#483466;color:#e6d8ff;font-weight:800}
+.lab-model strong,.lab-model small{display:block}.lab-model strong{font-size:12px}.lab-model small{margin-top:5px;color:var(--muted);font-size:10px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat-card,.lab-panel{border:1px solid var(--line);background:linear-gradient(145deg,#15131c,#101016);border-radius:13px}
+.stat-card{padding:17px;min-height:105px}
+.stat-card span,.stat-card small{display:block;color:var(--muted);font-size:10px}
+.stat-card strong{display:block;font-size:25px;letter-spacing:-.04em;margin:9px 0 5px}
+.lab-panel{padding:20px;margin-top:14px}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:17px}
+.panel-heading h2{font-size:16px;margin:6px 0 0;letter-spacing:-.02em}
+.panel-count,.state-pill{font-size:9px;color:#c6b3ed;border:1px solid #4b3c60;border-radius:20px;padding:6px 9px;background:#201a2a}
+.teacher-list{display:grid;gap:9px}
+.teacher-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:15px;align-items:center;padding:12px;border:1px solid #292532;border-radius:9px;background:#111018}
+.teacher-name{font-size:11px;font-weight:700}.teacher-meta{font-size:9px;color:var(--muted);margin-top:4px}
+.teacher-score,.teacher-status{font:10px monospace;color:#bdb4cb}
+.teacher-status.available{color:var(--green)}.teacher-status.unavailable{color:var(--red)}
+.training-overview{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.training-overview>div{padding:14px;border-radius:9px;background:#111018;border:1px solid #292532}
+.training-overview span,.training-overview strong{display:block}.muted{color:var(--muted);font-size:10px}.training-overview strong{font-size:17px;margin-top:8px}
+.training-note{font-size:10px;color:var(--muted);line-height:1.7;margin:14px 0 0}
+.cycle-list{display:grid;gap:8px}
+.cycle-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px;border-bottom:1px solid #292532}
+.cycle-row:last-child{border-bottom:0}
+.cycle-id{font:10px monospace;color:#d6c8ef}.cycle-meta{font-size:9px;color:var(--muted);margin-top:5px}
+.decision{font:9px monospace;padding:6px 8px;border-radius:8px;background:#211d2a;color:#c6bfd2}
+.decision.promoted{color:var(--green);background:#14251e}.decision.rejected,.decision.failed{color:var(--red);background:#2a171e}
+.empty-state{font-size:10px;color:var(--muted);padding:8px 2px}
+.lab-error{color:var(--red);font-size:10px;min-height:14px}
+footer{border-top:1px solid #25212e;margin-top:28px;padding-top:17px;color:#686373;font-size:9px}
+@media(max-width:760px){.lab-topbar{padding:0 14px;gap:12px}.lab-crumb{display:none}.lab-actions{gap:9px}.lab-actions a{display:none}.lab-main{width:calc(100% - 24px);padding-top:28px}.lab-heading{align-items:flex-start;flex-direction:column}.lab-model{width:100%}.stat-grid{grid-template-columns:repeat(2,1fr)}.stat-card{padding:13px}.training-overview{grid-template-columns:1fr}.lab-panel{padding:15px}}
+@media(max-width:380px){.stat-grid{grid-template-columns:1fr 1fr}.teacher-row{grid-template-columns:1fr auto}.teacher-score{display:none}}
