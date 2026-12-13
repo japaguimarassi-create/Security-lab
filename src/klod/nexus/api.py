@@ -7,10 +7,35 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
+from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
+
+from klod.engine import InferenceEngine
 
 
 router = APIRouter()
 STATE_PATH = Path(os.getenv("NEXUS_STATE_PATH", "outputs/nexus/controller-state.json"))
+NEXUS_MODEL_ID = os.getenv("NEXUS_MODEL_ID", "Qwen/Qwen3.5-4B-Base")
+NEXUS_MAX_TOKENS = int(os.getenv("NEXUS_MAX_NEW_TOKENS", "1024"))
+NEXUS_MAX_INPUT_TOKENS = int(os.getenv("NEXUS_MAX_INPUT_TOKENS", "8192"))
+nexus_engine = InferenceEngine(
+    NEXUS_MODEL_ID,
+    os.getenv("NEXUS_DEVICE_MAP", "auto"),
+    os.getenv("NEXUS_ADAPTER_PATH") or None,
+    NEXUS_MAX_INPUT_TOKENS,
+)
+
+
+class NexusMessage(BaseModel):
+    role: str = Field(pattern=r"^(system|user|assistant)$")
+    content: str = Field(min_length=1, max_length=50000)
+
+
+class NexusChatRequest(BaseModel):
+    messages: list[NexusMessage] = Field(min_length=1, max_length=64)
+    max_tokens: int = Field(default=512, ge=1, le=NEXUS_MAX_TOKENS)
+    temperature: float = Field(default=0.7, ge=0, le=2)
+    top_p: float = Field(default=0.9, gt=0, le=1)
 
 
 def require_nexus_key(x_api_key: str | None = Header(default=None)) -> None:
@@ -67,7 +92,9 @@ def nexus_status():
     stable_metrics = state.get("stable_metrics") or {}
     return {
         "name": "NEXUS",
-        "model_id": os.getenv("NEXUS_MODEL_ID", "Qwen/Qwen3.5-4B-Base"),
+        "model_id": NEXUS_MODEL_ID,
+        "model_ready": nexus_engine.loaded,
+        "model_loading": nexus_engine.status["loading"],
         "target_parameters": 4_000_000_000,
         "training_mode": "full_parameters",
         "cycle_seconds": int(os.getenv("NEXUS_CYCLE_SECONDS", "3600")),
@@ -107,4 +134,57 @@ def nexus_cycles():
         "state": state.get("status", "idle"),
         "cycle_index": int(state.get("cycle_index", 0)),
         "history": safe_history,
+    }
+
+
+
+@router.post("/models/load", dependencies=[Depends(require_nexus_key)])
+async def load_nexus_model():
+    if not nexus_engine.loaded:
+        try:
+            await run_in_threadpool(nexus_engine.load)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=503,
+                detail=f"NEXUS model loading failed: {type(exc).__name__}",
+            ) from exc
+    return {"loaded": nexus_engine.loaded, "model": NEXUS_MODEL_ID}
+
+
+@router.post("/chat/completions", dependencies=[Depends(require_nexus_key)])
+async def nexus_chat(request: NexusChatRequest):
+    if not nexus_engine.loaded:
+        raise HTTPException(
+            status_code=503,
+            detail="NEXUS model is not loaded; call /v1/nexus/models/load",
+        )
+    messages = [item.model_dump() for item in request.messages]
+    if messages[-1]["role"] != "user":
+        raise HTTPException(status_code=422, detail="Last message must be from user")
+    try:
+        answer, prompt_tokens, completion_tokens = await run_in_threadpool(
+            nexus_engine.generate,
+            messages,
+            request.max_tokens,
+            request.temperature,
+            request.top_p,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail="NEXUS inference is unavailable") from exc
+    return {
+        "id": "nexus-chatcmpl-" + os.urandom(12).hex(),
+        "object": "chat.completion",
+        "model": NEXUS_MODEL_ID,
+        "choices": [{
+            "index": 0,
+            "message": {"role": "assistant", "content": answer},
+            "finish_reason": "stop",
+        }],
+        "usage": {
+            "prompt_tokens": prompt_tokens,
+            "completion_tokens": completion_tokens,
+            "total_tokens": prompt_tokens + completion_tokens,
+        },
     }
