@@ -55,18 +55,23 @@ The training suite contains a 2D simulation with seven scenarios: pursuit, escap
 
 The primary model has **20 hidden layers with 20,000 neuron positions per layer** (400,000 hidden neuron positions). Its latest committed metrics record **93.24%** validation action accuracy; the compact NPC policy records **94.84%**. Each layer uses a circular three-neighbor convolution with shared weights. This weight-sharing design preserves the requested width and depth without allocating a fully dense 7.6-billion-weight network. The model learns action selection and a state-value estimate from simulation trajectories.
 
-A separate 24-input, 32-hidden-unit policy is trained on the same simulated experiences and exported to src/shared/NeuralPolicy.lua. NPCService uses this compact policy at runtime. The full 20K × 20 model is a training/evaluation model; the compact policy is the Roblox runtime model. This is the current per-NPC policy, not a separately trained strategic supervisor coordinating three independent agent policies.
+The NPC controller is hierarchical. A separate 20K × 20 strategic supervisor observes 24 district-wide signals and selects among PATROL, EVACUATE, INTERCEPT, PROTECT, BANDIT_PRESSURE and REGROUP. Its compact 32-unit student is exported to src/shared/SupervisorPolicy.lua. Three separately trained 24-input, 32-hidden-unit specialist policies control Citizens, Bandits and Police through AgentPolicyCitizen.lua, AgentPolicyBandit.lua and AgentPolicyPolice.lua. AgentPolicies.lua routes each NPC archetype to its own policy, while NPCService applies the supervisor's global strategy. The older NeuralPolicy.lua remains a fallback. Supervisor training currently uses synthetic strategic state regimes and a rule-based teacher; specialist training uses scenario-filtered simulation trajectories. Their reported validation agreement is teacher agreement, not real player win rates or proof of live-game performance.
 
 ## Training files
 
 - training/simulator.py: multi-scenario 2D environment and teacher controller.
-- training/train.py: 20K × 20 sparse/shared-weight neural training, runtime policy training, metrics and model export.
+- training/train.py: primary 20K × 20 sparse/shared-weight neural training and compact action-policy export.
+- training/multiagent.py: 24-feature strategic supervisor scenarios and separate citizen, bandit and police training datasets.
+- training/train_agents.py: 20K × 20 supervisor training, compact supervisor distillation and three specialist policy training.
 - training/tests.py: deterministic simulation and neural-network tests.
 - training/sim.lua: standalone Lua baseline simulation.
 - training/train.lua: Lua baseline policy export.
 - training/artifacts/wide_network.npz: trained primary network weights.
 - training/artifacts/student_model.json: compact runtime model data.
-- training/artifacts/metrics.json: dataset, validation and scenario metrics.
+- training/artifacts/metrics.json: main-network dataset, validation and scenario metrics.
+- training/artifacts/multiagent_metrics.json: supervisor and specialist validation metrics.
+- training/artifacts/supervisor_wide.npz and supervisor_student.json: strategic supervisor weights and runtime student.
+- training/artifacts/agent_citizen.json, agent_bandit.json and agent_police.json: specialist policy weights.
 
 The recorded validation scores are simulation-teacher agreement: pursuit 94.57%, escape 95.36%, combat 92.42%, patrol 94.82%, protection 92.99%, rescue 96.63% and obstacle avoidance 97.28%. These are not real-player win rates.
 
@@ -76,7 +81,7 @@ Install Python 3.12 and NumPy, then run: python -m pip install numpy==2.2.6; pyt
 
 The trainer regenerates src/shared/NeuralPolicy.lua and writes the trained model and metrics under training/artifacts. Then build the Roblox place with: rojo build violet-district/default.project.json -o VioletDistrict.rbxlx.
 
-GitHub Actions runs the Lua and Python tests, trains both policies, commits the generated runtime policy and validation metrics to this branch, then builds and uploads the Roblox place plus neural artifacts.
+GitHub Actions runs Lua/Python tests, trains the primary network, the wide strategic supervisor and the three specialist policies, commits their generated Luau modules and metrics to this branch, then builds and uploads the Roblox place plus neural artifacts.
 
 ## Publishing
 
