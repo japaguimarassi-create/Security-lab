@@ -5,19 +5,16 @@ local Players = game:GetService("Players")
 
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local MonetizationService = {}
-local receipts = DataStoreService:GetDataStore("VioletDistrictReceipts_v1")
+local inventoryStore = DataStoreService:GetDataStore("VioletDistrictInventory_v1")
 
 local productRewards = {}
 for key, id in pairs(Config.Monetization.DeveloperProducts) do
     if id > 0 then productRewards[id] = key end
 end
 
-local function applyProduct(player, reward)
-    if reward == "ExtraColorSlot" then
-        player:SetAttribute("ExtraColorSlots", (player:GetAttribute("ExtraColorSlots") or 0) + 1)
-    elseif reward == "PaletteExpansion" then
-        player:SetAttribute("PaletteExpansions", (player:GetAttribute("PaletteExpansions") or 0) + 1)
-    end
+local function applyInventory(player, inventory)
+    player:SetAttribute("ExtraColorSlots", inventory.ExtraColorSlots or 0)
+    player:SetAttribute("PaletteExpansions", inventory.PaletteExpansions or 0)
 end
 
 local function loadPasses(player)
@@ -29,6 +26,11 @@ local function loadPasses(player)
         end
         player:SetAttribute("Pass_" .. passName, owns)
     end
+
+    local ok, inventory = pcall(function()
+        return inventoryStore:GetAsync("user_" .. player.UserId)
+    end)
+    if ok and inventory then applyInventory(player, inventory) end
 end
 
 function MonetizationService.AwardBadge(player, badgeName)
@@ -49,24 +51,29 @@ function MonetizationService.Init()
         local player = Players:GetPlayerByUserId(receiptInfo.PlayerId)
         if not player then return Enum.ProductPurchaseDecision.NotProcessedYet end
 
-        local key = tostring(receiptInfo.PurchaseId)
-        local ok, alreadyProcessed = pcall(function()
-            return receipts:UpdateAsync(key, function(previous)
-                if previous then return previous end
-                return { userId = receiptInfo.PlayerId, productId = receiptInfo.ProductId, processed = true }
+        local ok, inventory = pcall(function()
+            return inventoryStore:UpdateAsync("user_" .. receiptInfo.PlayerId, function(previous)
+                previous = previous or { Receipts = {}, ExtraColorSlots = 0, PaletteExpansions = 0 }
+                previous.Receipts = previous.Receipts or {}
+                local receiptKey = tostring(receiptInfo.PurchaseId)
+                if previous.Receipts[receiptKey] then return previous end
+                previous.Receipts[receiptKey] = true
+
+                if reward == "ExtraColorSlot" then
+                    previous.ExtraColorSlots = (previous.ExtraColorSlots or 0) + 1
+                elseif reward == "PaletteExpansion" then
+                    previous.PaletteExpansions = (previous.PaletteExpansions or 0) + 1
+                end
+                return previous
             end)
         end)
-        if not ok then return Enum.ProductPurchaseDecision.NotProcessedYet end
 
-        if alreadyProcessed and alreadyProcessed.userId == receiptInfo.PlayerId then
-            if not player:GetAttribute("Receipt_" .. key) then
-                applyProduct(player, reward)
-                player:SetAttribute("Receipt_" .. key, true)
-            end
-            return Enum.ProductPurchaseDecision.PurchaseGranted
+        if not ok or not inventory then
+            return Enum.ProductPurchaseDecision.NotProcessedYet
         end
 
-        return Enum.ProductPurchaseDecision.NotProcessedYet
+        applyInventory(player, inventory)
+        return Enum.ProductPurchaseDecision.PurchaseGranted
     end
 end
 
