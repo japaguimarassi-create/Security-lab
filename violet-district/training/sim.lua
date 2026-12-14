@@ -86,7 +86,7 @@ function Sim.run(episodes, seed)
     stats.policy = q
     return stats
 end
-if ... == nil then
+if arg and arg[0] and arg[0]:match("sim%.lua$") then
     local result = Sim.run(tonumber(arg and arg[1]) or 2000, 41721)
     print("Violet District 2D training baseline")
     print("Episodes:", result.episodes)
