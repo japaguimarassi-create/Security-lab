@@ -29,6 +29,9 @@ world.BridgeGate.Touched:Connect(function(hit)
     if not player:GetAttribute("FirstCrossingAwarded") then
         player:SetAttribute("FirstCrossingAwarded", true)
         MonetizationService.AwardBadge(player, "FirstCrossing")
+        if not player:GetAttribute("FirstCombatAwarded") then
+            MonetizationService.AwardBadge(player, "Peacekeeper")
+        end
     end
     if Config.World.CityPlaceId > 0 then
         local TeleportService = game:GetService("TeleportService")
