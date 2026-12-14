@@ -23,7 +23,31 @@ Independent Roblox experience foundation in Security-lab, branch feature/violet-
 
 The world uses native Roblox Parts arranged into complete, named building models. Every building receives a square foundation plinth with visible overhang beyond its walls. The procedural versions are the playable fallback for mobile and for any failed imported asset.
 
-The Meshy and Tripo 3D generation briefs are in violet-district/assets/3d-generation/ASSET_BRIEF.md. No imported GLB is claimed as generated yet: the connected Meshy account had zero generation credits, and the connected Tripo workspace reported that 3D mesh generation was unavailable on 2026-12-14. Generated GLBs can replace the corresponding procedural landmarks after generation and Roblox asset publishing are available.
+The Meshy and Tripo 3D generation briefs are in violet-district/assets/3d-generation/ASSET_BRIEF.md. No imported GLB is claimed as generated yet. The connected Meshy account reported 0 available generation credits on 2026-12-14; Tripo generation requires a TRIPO_API_KEY repository secret. The manual generation workflow is prepared but has not been run.
+
+### Generate 3D buildings
+
+Run the **Violet District 3D Asset Generation** workflow on this branch. Choose one building or all eight architecture types, then choose Meshy, Tripo, or both. The workflow requests game-ready low-poly GLB models, validates their binary format and 20 MB upload ceiling, uploads each model through Roblox Open Cloud, waits for each Roblox asset operation to finish, and saves the returned asset IDs to assets/manifest.json and src/shared/GeneratedAssets.lua.
+
+Required GitHub Actions repository secrets:
+
+- MESHY_API_KEY
+- TRIPO_API_KEY
+- ROBLOX_API_KEY
+- ROBLOX_USER_ID
+
+The Roblox API key must have permission to create Model assets for the selected creator. Do not place API keys in source files or commit them. The workflow includes an explicit confirmation input because the 3D generation providers may consume paid credits. Choose provider=both to register both results; runtime prefers Tripo and falls back to Meshy. Each generated building is loaded by WorldBuilder using AssetService:LoadAssetAsync. When no uploaded asset ID exists or loading fails, the detailed procedural building remains active.
+
+The current session's Meshy connector reported zero available credits on 2026-12-14. No Tripo API key was provided in this repository during implementation, so no external model generation or Roblox asset upload has been performed.
+
+### Architecture design rules
+
+- Classic Roblox proportions, low-poly block shapes and clean silhouettes.
+- Every structure has a broad square/quadrangular foundation that visibly extends past the walls on all four sides.
+- Strong plinths, rectangular windows, clear entrances, roof parapets, corner columns and simple readable details.
+- Separate visual identity for civic, police, medical, market, residential, warehouse and bandit structures.
+- Target about 12,000 faces per imported building and keep every GLB under Roblox's 20 MB per-model upload ceiling.
+- Keep procedural architecture as the reliable mobile fallback.
 
 ## Neural training
 
