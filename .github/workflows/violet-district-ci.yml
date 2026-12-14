@@ -2,28 +2,54 @@ name: Violet District CI
 on:
   push:
     branches: [feature/violet-district]
-    paths: [violet-district/**, .github/workflows/violet-district-ci.yml]
+    paths:
+      - violet-district/**
+      - .github/workflows/violet-district-ci.yml
   pull_request:
-    paths: [violet-district/**, .github/workflows/violet-district-ci.yml]
+    paths:
+      - violet-district/**
+      - .github/workflows/violet-district-ci.yml
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Install Lua
         run: |
           sudo apt-get update
           sudo apt-get install -y lua5.4
-      - name: Simulation tests
+      - name: Run Lua simulation tests
         run: lua5.4 violet-district/training/tests.lua
-      - name: Train NPC baseline policy
+      - name: Train Lua baseline
         run: |
           mkdir -p violet-district/training/artifacts
           lua5.4 violet-district/training/train.lua 20000
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install neural training dependency
+        run: python -m pip install numpy==2.2.6
+      - name: Test 2D simulation and neural network
+        run: python violet-district/training/tests.py
+      - name: Train 20K by 20 neural network and runtime policy
+        run: |
+          python violet-district/training/train.py --episodes 640 --steps 12 --epochs 3 --batch-size 64
+      - name: Store generated runtime policy
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add violet-district/src/shared/NeuralPolicy.lua violet-district/training/artifacts/metrics.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: store trained Violet District policy [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - name: Install Rojo
         uses: Roblox/setup-foreman@v3
         with:
@@ -33,10 +59,15 @@ jobs:
         run: |
           mkdir -p build
           rojo build violet-district/default.project.json -o build/VioletDistrict.rbxlx
-      - uses: actions/upload-artifact@v4
+      - name: Upload trained game and model artifacts
+        uses: actions/upload-artifact@v4
         with:
-          name: violet-district-place
+          name: violet-district-trained-build
           path: |
             build/VioletDistrict.rbxlx
+            violet-district/src/shared/NeuralPolicy.lua
             violet-district/training/artifacts/policy.txt
+            violet-district/training/artifacts/metrics.json
+            violet-district/training/artifacts/student_model.json
+            violet-district/training/artifacts/wide_network.npz
           if-no-files-found: error
