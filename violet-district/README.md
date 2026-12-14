@@ -1,38 +1,57 @@
 # Violet District
 
-Independent Roblox experience foundation in Security-lab, branch feature/violet-district.
+Independent Roblox experience foundation in Security-lab, branch `feature/violet-district`.
 
-## Included
-- Rojo project layout and Luau server/client code.
-- Procedural industrial arena, bridge, and distant town.
-- Citizens, bandits, and police NPC archetypes.
-- Stylized, non-graphic violet impact effects.
-- Mobile settings panel with local visual preferences.
-- Standalone Lua 5.4 2D simulation and deterministic baseline learner.
-- GitHub Actions validation and opt-in Roblox publishing.
+## Game foundation
 
-## Architecture
-- src/shared/Config.lua: constants, NPC probabilities, weapons and monetization catalog.
-- src/server/WorldBuilder.lua: procedural world.
-- src/server/NPCService.lua: server-owned NPC behavior.
-- src/server/MonetizationService.lua: server-side game pass checks, persistent repeatable-product receipts, and badge awarding.
-- src/server/Bootstrap.server.lua: startup and bridge transition.
-- src/client/Settings.client.lua: mobile settings.
-- training/sim.lua: pure Lua 2D simulation and tabular learner.
-- training/tests.lua: deterministic smoke tests.
-- training/train.lua: 20,000-episode baseline training and policy artifact export.
+- Rojo project with Luau server and client code.
+- Procedural combat arena, long bridge and separate town district.
+- Citizen, bandit and police NPC archetypes.
+- Server-controlled NPC movement, pursuit, retreat and close-range attacks.
+- A generated neural-policy module used by NPCService.
+- Mobile settings panel and configurable visual palettes.
+- Server-side game-pass ownership checks, persistent Developer Product receipts and badge-awarding helpers.
+- GitHub Actions place build and opt-in Roblox publishing workflow.
 
-The 20,000-neurons × 20-layer network is a research target, not the runtime model. A fully dense adjacent-layer network would require 7.6 billion weights. The first trainer uses a compact tabular baseline to establish observations, actions, rewards and repeatable evaluation.
+## Neural training
 
-## Build and test
-    rojo build violet-district/default.project.json -o VioletDistrict.rbxlx
-    lua5.4 violet-district/training/tests.lua
-    mkdir -p violet-district/training/artifacts
-    lua5.4 violet-district/training/train.lua 20000
+The training suite contains a 2D simulation with seven scenarios: pursuit, escape, combat, patrol, protection, rescue and obstacle avoidance. The action space has six decisions: approach, retreat, strafe left, strafe right, interact and recover.
+
+The primary model has **20 hidden layers with 20,000 neuron positions per layer** (400,000 hidden neuron positions). Each layer uses a circular three-neighbor convolution with shared weights. This weight-sharing design preserves the requested width and depth without allocating a fully dense 7.6-billion-weight network. The model learns action selection and a state-value estimate from simulation trajectories.
+
+A separate 24-input, 32-hidden-unit policy is trained on the same simulated experiences and exported to `src/shared/NeuralPolicy.lua`. NPCService uses this compact policy at runtime. The full 20K × 20 model is a training/evaluation model; the compact policy is the Roblox runtime model.
+
+## Training files
+
+- `training/simulator.py`: multi-scenario 2D environment and teacher controller.
+- `training/train.py`: 20K × 20 sparse/shared-weight neural training, runtime policy training, metrics and model export.
+- `training/tests.py`: deterministic simulation and neural-network tests.
+- `training/sim.lua`: standalone Lua baseline simulation.
+- `training/train.lua`: Lua baseline policy export.
+- `training/artifacts/wide_network.npz`: trained primary network weights.
+- `training/artifacts/student_model.json`: compact runtime model data.
+- `training/artifacts/metrics.json`: dataset, validation and scenario metrics.
+
+## Local training
+
+Install Python 3.12 and NumPy, then run:
+
+```bash
+python -m pip install numpy==2.2.6
+python violet-district/training/tests.py
+python violet-district/training/train.py --episodes 640 --steps 12 --epochs 3
+```
+
+The trainer regenerates `src/shared/NeuralPolicy.lua` and writes the trained model and metrics under `training/artifacts`. Then build the Roblox place:
+
+```bash
+rojo build violet-district/default.project.json -o VioletDistrict.rbxlx
+```
+
+GitHub Actions runs the Lua and Python tests, trains both policies, commits the generated runtime policy and validation metrics to this branch, then builds and uploads the Roblox place plus model artifacts.
 
 ## Publishing
-GitHub Actions CI builds a Rojo place artifact. The manual publish workflow requires ROBLOX_API_KEY, ROBLOX_UNIVERSE_ID and ROBLOX_PLACE_ID repository secrets. It publishes only to the explicitly configured place through Roblox's official place-version endpoint.
 
-Universe IDs, Place IDs, badge IDs, game pass IDs and Developer Product IDs must be issued by Roblox. The repository contains a catalog specification, not fabricated IDs. Repeatable purchases are Developer Products; game passes are one-time entitlements.
+The manual publishing workflow requires `ROBLOX_API_KEY`, `ROBLOX_UNIVERSE_ID` and `ROBLOX_PLACE_ID` repository secrets. It publishes only to the explicitly configured Roblox place.
 
-This branch does not yet contain Roblox-issued IDs, published assets, live badges, game passes or Developer Products. Publishing remains disabled until valid IDs and an API key are configured. Paid palette access must be validated server-side. The prototype uses stylized impacts rather than anatomical gore.
+Roblox must issue the Universe ID, Place ID, badge IDs, game-pass IDs and Developer Product IDs. The current repository has catalog definitions and server-side receipt/ownership logic, not live Roblox-issued product IDs. Publishing remains disabled until the required IDs and API key are configured. The project uses stylized impact effects rather than anatomical gore.
