@@ -20,6 +20,7 @@ local function makeNPC(kind, position, parent)
     root.Position = position
     root.Color = COLORS[kind]
     root.Material = Enum.Material.SmoothPlastic
+    root.Anchored = true
     root.Parent = model
     local humanoid = Instance.new("Humanoid")
     humanoid.MaxHealth, humanoid.Health = 100, 100
@@ -44,6 +45,13 @@ local function nearestPlayer(position, radius)
     return best, bestDistance
 end
 
+local function moveToward(root, destination, speed)
+    local direction = destination - root.Position
+    if direction.Magnitude > 0.1 then
+        root.Position = root.Position + direction.Unit * math.min(speed, direction.Magnitude)
+    end
+end
+
 local function runBrain(model, humanoid, root)
     task.spawn(function()
         while model.Parent and humanoid.Health > 0 do
@@ -53,13 +61,13 @@ local function runBrain(model, humanoid, root)
                 if kind == "Citizen" then
                     if random:NextNumber() <= Config.NPC.CitizenFleeChance then
                         local direction = root.Position - target.Position
-                        if direction.Magnitude > 0 then humanoid:MoveTo(root.Position + direction.Unit * 45) end
+                        if direction.Magnitude > 0 then moveToward(root, root.Position + direction.Unit * 45, 12) end
                     end
                 elseif kind == "Bandit" then
                     if distance and distance < 28 and random:NextNumber() <= Config.NPC.BanditAggressionChance then
-                        humanoid:MoveTo(target.Position)
+                        moveToward(root, target.Position, 10)
                     else
-                        humanoid:MoveTo(root.Position + Vector3.new(random:NextNumber(-18, 18), 0, random:NextNumber(-18, 18)))
+                        moveToward(root, root.Position + Vector3.new(random:NextNumber(-18, 18), 0, random:NextNumber(-18, 18)), 5)
                     end
                 elseif kind == "Police" and distance and distance < 45 then
                     humanoid:MoveTo(target.Position)
