@@ -15,6 +15,7 @@ Independent Roblox experience foundation in Security-lab, branch feature/violet-
 - src/shared/Config.lua: constants, NPC probabilities, weapons and monetization catalog.
 - src/server/WorldBuilder.lua: procedural world.
 - src/server/NPCService.lua: server-owned NPC behavior.
+- src/server/MonetizationService.lua: server-side game pass checks, persistent repeatable-product receipts, and badge awarding.
 - src/server/Bootstrap.server.lua: startup and bridge transition.
 - src/client/Settings.client.lua: mobile settings.
 - training/sim.lua: pure Lua 2D simulation and tabular learner.
