@@ -19,8 +19,9 @@ def main():
     network = WideNeuralNetwork(width=256, depth=3, seed=9)
     batch_x, batch_y = first[0][:8], first[1][:8]
     batch_v = first[2][:8]
-    before = network.forward(batch_x)
+    before, activation_layers, _ = network.forward(batch_x, cache=True)
     assert before.shape == (8, len(ACTIONS) + 1)
+    assert len(activation_layers) == 3 and network.total_layers == 3
     loss, action_loss, value_loss = network.train_batch(batch_x, batch_y, batch_v, 0.001)
     after = network.forward(batch_x)
     assert np.isfinite(loss) and np.isfinite(action_loss) and np.isfinite(value_loss)
