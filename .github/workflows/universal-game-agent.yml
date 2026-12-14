@@ -1,0 +1,68 @@
+name: Universal multilingual game agent
+
+on:
+  push:
+    branches:
+      - "game-agent/**"
+    paths:
+      - "src/klod/game_agent/universal.py"
+      - "data/game_agent/**"
+      - "scripts/run_universal_game_agent.py"
+      - "tests/test_universal_game_agent.py"
+      - ".github/workflows/universal-game-agent.yml"
+  pull_request:
+    paths:
+      - "src/klod/game_agent/universal.py"
+      - "data/game_agent/**"
+      - "scripts/run_universal_game_agent.py"
+      - "tests/test_universal_game_agent.py"
+      - ".github/workflows/universal-game-agent.yml"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Training duration"
+        required: true
+        default: "120"
+        type: choice
+        options:
+          - "1"
+          - "30"
+          - "60"
+          - "90"
+          - "120"
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --upgrade pytest
+      - run: PYTHONPATH=src python -m pytest -q tests/test_universal_game_agent.py tests/test_game_agent.py
+      - run: PYTHONPATH=src python -m compileall -q src/klod/game_agent scripts/run_universal_game_agent.py
+
+  train:
+    if: github.event_name == 'workflow_dispatch'
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 140
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run training curriculum
+        run: PYTHONPATH=src python scripts/run_universal_game_agent.py --minutes "${{ inputs.minutes }}"
+      - name: Upload training checkpoints and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-game-agent-training
+          path: artifacts/universal-game-agent/
+          if-no-files-found: warn
+          retention-days: 14
