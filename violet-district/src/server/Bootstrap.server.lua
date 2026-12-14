@@ -3,9 +3,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local WorldBuilder = require(script.Parent.WorldBuilder)
 local NPCService = require(script.Parent.NPCService)
+local MonetizationService = require(script.Parent.MonetizationService)
 
 local world = WorldBuilder.Build()
 NPCService.Spawn(world)
+MonetizationService.Init()
 
 local function moveTo(character, destination)
     local root = character:WaitForChild("HumanoidRootPart", 10)
