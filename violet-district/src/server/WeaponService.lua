@@ -42,6 +42,7 @@ local function getNpcFolder()
 end
 
 local function createImpact(position, player)
+    if player:GetAttribute("ImpactEffectsEnabled") == false then return end
     local effect = Instance.new("Part")
     effect.Name = "VioletImpact"
     effect.Shape = Enum.PartType.Ball
