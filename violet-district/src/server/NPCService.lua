@@ -364,7 +364,7 @@ local function runBrain(model, humanoid, root, folder)
                 local offset = target.Position - root.Position
                 local direction = Vector3.new(offset.X, 0, offset.Z)
                 local forward = direction.Magnitude > 0.1 and direction.Unit or Vector3.zero
-                local left = Vector3.new(-forward.Z, 0, forward.Z == 0 and 0 or forward.X)
+                local left = Vector3.new(-forward.Z, 0, forward.X)
                 local right = -left
 
                 if action == 1 then
