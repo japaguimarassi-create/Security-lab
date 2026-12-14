@@ -60,14 +60,37 @@ end
 
 local function buildObservation(kind, root, target, distance, humanoid)
     local offset = target.Position - root.Position
+    local planar = Vector3.new(offset.X, 0, offset.Z)
+    local forward = planar.Magnitude > 0.1 and planar.Unit or Vector3.zero
+    local left = Vector3.new(-forward.Z, 0, forward.X)
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = { root.Parent, target.Parent }
+    local function risk(direction)
+        if direction.Magnitude <= 0.1 then return 0 end
+        local hit = workspace:Raycast(root.Position + Vector3.new(0, 1, 0), direction.Unit * 20, params)
+        return hit and math.clamp(1 - hit.Distance / 20, 0, 1) or 0
+    end
+    local forwardRisk = risk(forward)
+    local backRisk = risk(-forward)
+    local leftRisk = risk(left)
+    local rightRisk = risk(-left)
+    local targetHumanoid = target.Parent:FindFirstChildOfClass("Humanoid")
+    local velocity = target.AssemblyLinearVelocity
     local features = table.create(24, 0)
     features[1] = math.clamp(offset.X / 50, -1, 1)
     features[2] = math.clamp(offset.Z / 50, -1, 1)
     features[3] = math.clamp(distance / 100, 0, 1)
     features[4] = humanoid.Health / math.max(humanoid.MaxHealth, 1)
     features[5] = 1
-    features[6] = 1
-    features[13] = 1
+    features[6] = targetHumanoid and targetHumanoid.Health / math.max(targetHumanoid.MaxHealth, 1) or 1
+    features[7] = math.clamp(velocity.X / 4, -1, 1)
+    features[8] = math.clamp(velocity.Z / 4, -1, 1)
+    features[9] = forwardRisk
+    features[10] = backRisk
+    features[11] = leftRisk
+    features[12] = rightRisk
+    features[13] = forwardRisk < 0.8 and 1 or 0
     features[14] = kind == "Citizen" and 0 or 1
     local taskIndex = kind == "Citizen" and 2 or (kind == "Bandit" and 3 or 1)
     features[17 + taskIndex] = 1
