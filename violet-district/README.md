@@ -19,13 +19,15 @@ Independent Roblox experience foundation in Security-lab, branch feature/violet-
 - src/client/Settings.client.lua: mobile settings.
 - training/sim.lua: pure Lua 2D simulation and tabular learner.
 - training/tests.lua: deterministic smoke tests.
+- training/train.lua: 20,000-episode baseline training and policy artifact export.
 
 The 20,000-neurons × 20-layer network is a research target, not the runtime model. A fully dense adjacent-layer network would require 7.6 billion weights. The first trainer uses a compact tabular baseline to establish observations, actions, rewards and repeatable evaluation.
 
 ## Build and test
     rojo build violet-district/default.project.json -o VioletDistrict.rbxlx
     lua5.4 violet-district/training/tests.lua
-    lua5.4 violet-district/training/sim.lua 2000
+    mkdir -p violet-district/training/artifacts
+    lua5.4 violet-district/training/train.lua 20000
 
 ## Publishing
 GitHub Actions CI builds a Rojo place artifact. The manual publish workflow requires ROBLOX_API_KEY, ROBLOX_UNIVERSE_ID and ROBLOX_PLACE_ID repository secrets. It publishes only to the explicitly configured place through Roblox's official place-version endpoint.
