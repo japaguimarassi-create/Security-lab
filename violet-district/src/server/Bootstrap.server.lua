@@ -4,10 +4,14 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local WorldBuilder = require(script.Parent.WorldBuilder)
 local NPCService = require(script.Parent.NPCService)
 local MonetizationService = require(script.Parent.MonetizationService)
+local WeaponService = require(script.Parent.WeaponService)
+local PaletteService = require(script.Parent.PaletteService)
 
 local world = WorldBuilder.Build()
 NPCService.Spawn(world)
 MonetizationService.Init()
+PaletteService.Init()
+WeaponService.Init()
 
 local function moveTo(character, destination)
     local root = character:WaitForChild("HumanoidRootPart", 10)
@@ -22,12 +26,20 @@ world.BridgeGate.Touched:Connect(function(hit)
     if player:GetAttribute("BridgeCooldown") and now - player:GetAttribute("BridgeCooldown") < 2 then return end
     player:SetAttribute("BridgeCooldown", now)
 
+    if not player:GetAttribute("FirstCrossingAwarded") then
+        player:SetAttribute("FirstCrossingAwarded", true)
+        MonetizationService.AwardBadge(player, "FirstCrossing")
+    end
     if Config.World.CityPlaceId > 0 then
         local TeleportService = game:GetService("TeleportService")
         local ok = pcall(function() TeleportService:TeleportAsync(Config.World.CityPlaceId, { player }) end)
         if not ok and character then moveTo(character, world.TownSpawn) end
     elseif character then
         moveTo(character, world.TownSpawn)
+        if not player:GetAttribute("CityArrivalAwarded") then
+            player:SetAttribute("CityArrivalAwarded", true)
+            MonetizationService.AwardBadge(player, "CityArrival")
+        end
     end
 end)
 
