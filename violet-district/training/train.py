@@ -45,7 +45,8 @@ class Adam:
 class WideNeuralNetwork:
     def __init__(self, width=WIDTH, depth=DEPTH, seed=90817):
         self.width = width
-        self.depth = depth
+        self.total_layers = depth
+        self.depth = max(0, depth - 1)
         rng = np.random.default_rng(seed)
         self.input_weights = rng.normal(0.0, math.sqrt(1.0 / FEATURE_COUNT), (FEATURE_COUNT, width)).astype(np.float32)
         self.input_bias = rng.normal(0.0, 0.002, width).astype(np.float32)
@@ -305,7 +306,7 @@ def main():
         head_weights=network.head_weights,
         head_bias=network.head_bias,
         width=np.asarray([network.width], dtype=np.int32),
-        depth=np.asarray([network.depth], dtype=np.int32),
+        depth=np.asarray([network.total_layers], dtype=np.int32),
     )
     scenario_accuracy = {}
     student_predictions = np.argmax(student.forward(x_validation), axis=1)
