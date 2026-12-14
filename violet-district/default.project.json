@@ -4,15 +4,15 @@
     "$className": "DataModel",
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
-      "Shared": { "$path": "violet-district/src/shared" }
+      "Shared": { "$path": "src/shared" }
     },
     "ServerScriptService": {
       "$className": "ServerScriptService",
-      "Server": { "$path": "violet-district/src/server" }
+      "Server": { "$path": "src/server" }
     },
     "StarterPlayer": {
       "$className": "StarterPlayer",
-      "StarterPlayerScripts": { "$path": "violet-district/src/client" }
+      "StarterPlayerScripts": { "$path": "src/client" }
     }
   }
 }
