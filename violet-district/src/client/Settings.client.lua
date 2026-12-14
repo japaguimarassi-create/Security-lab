@@ -3,7 +3,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MarketplaceService = game:GetService("MarketplaceService")
 local player = Players.LocalPlayer
 local Config = require(ReplicatedStorage.Shared.Config)
-local selectPalette = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SelectPalette")
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local selectPalette = remotes:WaitForChild("SelectPalette")
+local setImpactEffects = remotes:WaitForChild("SetImpactEffects")
 local gui = Instance.new("ScreenGui")
 gui.Name = "VioletDistrictSettings"
 gui.ResetOnSpawn = false
@@ -78,7 +80,7 @@ end)
 effects.Activated:Connect(function()
     effectsEnabled = not effectsEnabled
     effects.Text = effectsEnabled and "Impact effects: ON" or "Impact effects: OFF"
-    player:SetAttribute("ImpactEffectsEnabled", effectsEnabled)
+    setImpactEffects:FireServer(effectsEnabled)
 end)
 
 palette.Activated:Connect(function()
