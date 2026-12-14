@@ -1,6 +1,5 @@
 import json
 import os
-import re
 import sys
 import time
 from pathlib import Path
@@ -46,6 +45,10 @@ BUILDINGS = {
     "BanditHideout": {
         "name": "Violet District Bandit Hideout",
         "prompt": "A complete standalone Roblox classic low-poly bandit hideout and industrial depot, large square quadrangular dark-stone foundation wider than the upper building, broad raised plinth, two floors, charcoal and muted plum walls, restrained crimson and violet accents, reinforced blocky corners, barred rectangular windows, heavy double entrance, rooftop lookout details, industrial vents, clean roof parapet, crisp bevels, visually attractive game-ready stylized architecture, full building, centered, isolated, no terrain, no people, no weapons, no readable text or logos, front entrance facing forward."
+    },
+    "ArenaTower": {
+        "name": "Violet District Arena Watchtower",
+        "prompt": "A complete standalone classic Roblox low-poly arena watchtower, very broad square quadrangular dark slate foundation clearly wider than the tower shaft on all four sides, stepped raised square plinth, thick four-sided rectangular tower body, large blue observation windows, wide square upper observation deck, block battlements, clean flat roof, restrained violet metal trim, bold symmetrical orthogonal silhouette, crisp beveled block edges, attractive readable proportions for mobile game distance, game-ready textured PBR materials, full isolated structure, centered bottom origin, no terrain, no scenery, no characters, no text, no logos, no floating parts."
     }
 }
 
@@ -123,7 +126,6 @@ def tripo_generate(prompt, api_key):
         "texture": True,
         "pbr": True,
         "texture_quality": "standard",
-        "quad": True,
         "auto_size": True
     }
     created = check_response(
