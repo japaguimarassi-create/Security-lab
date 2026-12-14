@@ -8,6 +8,7 @@ local Assets = {
         WestApartments = { Meshy = 0, Tripo = 0 },
         EastWarehouse = { Meshy = 0, Tripo = 0 },
         BanditHideout = { Meshy = 0, Tripo = 0 },
+        ArenaTower = { Meshy = 0, Tripo = 0 },
     },
 }
 
