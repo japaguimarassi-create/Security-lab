@@ -1,0 +1,33 @@
+{
+  "preferredProvider": "Tripo",
+  "buildings": {
+    "TownHall": {
+      "Meshy": 0,
+      "Tripo": 0
+    },
+    "PoliceHeadquarters": {
+      "Meshy": 0,
+      "Tripo": 0
+    },
+    "MedicalClinic": {
+      "Meshy": 0,
+      "Tripo": 0
+    },
+    "MarketHall": {
+      "Meshy": 0,
+      "Tripo": 0
+    },
+    "WestApartments": {
+      "Meshy": 0,
+      "Tripo": 0
+    },
+    "EastWarehouse": {
+      "Meshy": 0,
+      "Tripo": 0
+    },
+    "BanditHideout": {
+      "Meshy": 0,
+      "Tripo": 0
+    }
+  }
+}
