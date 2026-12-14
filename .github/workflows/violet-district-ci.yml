@@ -18,7 +18,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Install Lua
@@ -39,19 +39,29 @@ jobs:
         run: python -m pip install numpy==2.2.6
       - name: Validate 3D asset generator syntax
         run: python -m py_compile violet-district/assets/generate_models.py
-      - name: Test 2D simulation and neural network
+      - name: Compile Python training sources
+        run: |
+          python -m py_compile violet-district/training/simulator.py
+          python -m py_compile violet-district/training/train.py
+          python -m py_compile violet-district/training/multiagent.py
+          python -m py_compile violet-district/training/train_agents.py
+          python -m py_compile violet-district/assets/generate_models.py
+      - name: Test simulations, supervisor and three specialist datasets
         run: python violet-district/training/tests.py
-      - name: Train 20K by 20 neural network and runtime policy
+      - name: Train main 20K x 20 network and shared NPC baseline
         run: |
           python violet-district/training/train.py --episodes 640 --steps 12 --epochs 3 --batch-size 64
-      - name: Store generated runtime policy
+      - name: Train 20K x 20 strategic supervisor and three NPC specialist agents
+        run: |
+          python violet-district/training/train_agents.py --episodes 960 --steps 14 --supervisor-samples 12000 --supervisor-epochs 3 --agent-epochs 100 --batch-size 64
+      - name: Store all generated runtime policies and neural artifacts
         if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add violet-district/src/shared/NeuralPolicy.lua violet-district/training/artifacts/metrics.json
+          git add             violet-district/src/shared/NeuralPolicy.lua             violet-district/src/shared/SupervisorPolicy.lua             violet-district/src/shared/AgentPolicyCitizen.lua             violet-district/src/shared/AgentPolicyBandit.lua             violet-district/src/shared/AgentPolicyPolice.lua             violet-district/training/artifacts/metrics.json             violet-district/training/artifacts/multiagent_metrics.json             violet-district/training/artifacts/student_model.json             violet-district/training/artifacts/supervisor_wide.npz             violet-district/training/artifacts/supervisor_student.json             violet-district/training/artifacts/agent_citizen.json             violet-district/training/artifacts/agent_bandit.json             violet-district/training/artifacts/agent_police.json             violet-district/training/artifacts/wide_network.npz
           if ! git diff --cached --quiet; then
-            git commit -m "chore: store trained Violet District policy [skip ci]"
+            git commit -m "chore: store trained Violet District neural hierarchy [skip ci]"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
       - name: Install Rojo
@@ -74,4 +84,14 @@ jobs:
             violet-district/training/artifacts/metrics.json
             violet-district/training/artifacts/student_model.json
             violet-district/training/artifacts/wide_network.npz
+            violet-district/training/artifacts/multiagent_metrics.json
+            violet-district/training/artifacts/supervisor_wide.npz
+            violet-district/training/artifacts/supervisor_student.json
+            violet-district/training/artifacts/agent_citizen.json
+            violet-district/training/artifacts/agent_bandit.json
+            violet-district/training/artifacts/agent_police.json
+            violet-district/src/shared/SupervisorPolicy.lua
+            violet-district/src/shared/AgentPolicyCitizen.lua
+            violet-district/src/shared/AgentPolicyBandit.lua
+            violet-district/src/shared/AgentPolicyPolice.lua
           if-no-files-found: error
