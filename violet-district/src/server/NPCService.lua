@@ -95,7 +95,7 @@ local function moveToward(root, destination, speed)
     end
 end
 
-local function buildObservation(kind, root, target, distance, humanoid)
+local function buildObservation(kind, root, target, distance, humanoid, folder)
     local offset = target.Position - root.Position
     local planar = Vector3.new(offset.X, 0, offset.Z)
     local forward = planar.Magnitude > 0.1 and planar.Unit or Vector3.zero
@@ -133,7 +133,13 @@ local function buildObservation(kind, root, target, distance, humanoid)
     features[12] = rightRisk
     features[13] = forwardRisk < 0.8 and 1 or 0
     features[14] = kind == "Citizen" and 0 or 1
-    features[15] = kind == "Police" and 1 or 0
+    local civilianRoot = nearestNPC(root.Position, folder, "Citizen", root.Parent, 120)
+    if civilianRoot then
+        local civilianOffset = civilianRoot.Position - root.Position
+        features[15] = 1
+        features[16] = clamp(civilianOffset.X / 50, -1, 1)
+        features[17] = clamp(civilianOffset.Z / 50, -1, 1)
+    end
     local taskIndex = kind == "Citizen" and 1 or (kind == "Bandit" and 2 or 0)
     features[18 + taskIndex] = 1
     return features
@@ -340,7 +346,7 @@ local function runBrain(model, humanoid, root, folder)
             local strategy = folder:GetAttribute("GlobalStrategy") or "PATROL"
 
             if target and distance then
-                local features = buildObservation(kind, root, target, distance, humanoid)
+                local features = buildObservation(kind, root, target, distance, humanoid, folder)
                 local ok, action = pcall(AgentPolicies.Predict, kind, features)
                 if not ok or type(action) ~= "number" then
                     local fallbackOk, fallback = pcall(NeuralPolicy.Predict, features)
