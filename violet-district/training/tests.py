@@ -6,6 +6,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 from simulator import ACTIONS, FEATURE_COUNT, SCENARIOS, generate_dataset
 from train import DEPTH, WIDTH, WideNeuralNetwork, RuntimeStudent
+from multiagent import SUPERVISOR_ACTIONS, SUPERVISOR_FEATURES, generate_supervisor_dataset, generate_role_datasets
 
 def main():
     first = generate_dataset(episodes=35, steps=5, seed=1234)
@@ -30,7 +31,18 @@ def main():
     student.train(first[0][:128], first[1][:128], epochs=2, batch_size=32)
     assert student.forward(first[0][:4]).shape == (4, len(ACTIONS))
     assert 0.0 <= student.accuracy(first[0], first[1]) <= 1.0
-    print("PASS: deterministic 2D scenarios, 20K x 20 architecture contract, deep-network backprop, runtime student.")
+    supervisor_x, supervisor_y, supervisor_values, regimes = generate_supervisor_dataset(6000, 41731)
+    assert supervisor_x.shape == (6000, len(SUPERVISOR_FEATURES))
+    assert set(supervisor_y.tolist()) == set(range(len(SUPERVISOR_ACTIONS)))
+    assert set(regimes.tolist()) == set(range(len(SUPERVISOR_ACTIONS)))
+    assert np.all(np.isfinite(supervisor_values))
+    specialists = generate_role_datasets(420, 8, 12345)
+    assert set(specialists) == {"Citizen", "Bandit", "Police"}
+    for role, samples in specialists.items():
+        assert len(samples[0]) > 100
+        assert samples[0].shape[1] == FEATURE_COUNT
+        assert set(samples[1].tolist()).issubset(set(range(len(ACTIONS))))
+    print("PASS: 2D simulations, 20K x 20 teacher, compact policy, strategic supervisor data and three specialist datasets.")
 
 if __name__ == "__main__":
     main()
