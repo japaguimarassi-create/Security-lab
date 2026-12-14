@@ -1,6 +1,6 @@
 name: Violet District CI
 concurrency:
-  group: violet-district-${{ github.ref }}
+  group: violet-district-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 on:
   push:
@@ -16,6 +16,48 @@ on:
 permissions:
   contents: write
 jobs:
+  blender-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+      - name: Build editable Blender scene and game-ready GLBs
+        run: |
+          mkdir -p build/violet-district
+          blender --background --factory-startup --python violet-district/assets/blender/build_asset_pack.py -- --output-dir build/violet-district
+      - name: Verify the 8 buildings and 7 street props
+        run: |
+          test -s build/violet-district/violet_district_architecture.blend
+          test -s build/violet-district/violet_district_complete.glb
+          test -s build/violet-district/violet_district_preview.png
+          test -s build/violet-district/asset_manifest.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("build/violet-district")
+          data = json.loads((root / "asset_manifest.json").read_text())
+          buildings = [x for x in data["assets"] if x["asset_type"] == "building"]
+          props = [x for x in data["assets"] if x["asset_type"] == "street_prop"]
+          assert len(buildings) == 8, f"Expected 8 buildings, got {len(buildings)}"
+          assert len(props) == 7, f"Expected 7 props, got {len(props)}"
+          for item in data["assets"]:
+              assert (root / item["file"]).stat().st_size > 1024
+          print(json.dumps(data, indent=2))
+          PY
+      - name: Upload Blender source, GLBs, manifest and preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: violet-district-blender-assets
+          path: build/violet-district/
+          if-no-files-found: error
+          retention-days: 30
+
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 90
