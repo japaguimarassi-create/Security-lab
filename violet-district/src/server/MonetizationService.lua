@@ -40,7 +40,22 @@ function MonetizationService.AwardBadge(player, badgeName)
     return ok and awarded == true
 end
 
+function MonetizationService.CanAccessPalette(player, paletteName)
+    if paletteName == "Violet" then return true end
+    if player:GetAttribute("Pass_ColorStudio") == true then return true end
+    return (player:GetAttribute("PaletteExpansions") or 0) > 0
+end
+
 function MonetizationService.Init()
+    MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
+        if not purchased then return end
+        for passName, configuredId in pairs(Config.Monetization.GamePasses) do
+            if configuredId > 0 and configuredId == passId then
+                player:SetAttribute("Pass_" .. passName, true)
+            end
+        end
+    end)
+
     Players.PlayerAdded:Connect(loadPasses)
     for _, player in Players:GetPlayers() do task.spawn(loadPasses, player) end
 
