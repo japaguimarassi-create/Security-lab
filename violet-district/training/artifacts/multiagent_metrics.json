@@ -1,0 +1,118 @@
+{
+  "architecture": {
+    "supervisor": "VioletSparseDeep20K",
+    "supervisor_neurons_per_layer": 20000,
+    "supervisor_layers": 20,
+    "supervisor_hidden_neuron_slots": 400000,
+    "supervisor_runtime_student_hidden": 32,
+    "specialist_agents": [
+      "Citizen",
+      "Bandit",
+      "Police"
+    ],
+    "specialist_runtime_hidden": 32,
+    "shared_observation_features": 24,
+    "supervisor_actions": [
+      "PATROL",
+      "EVACUATE",
+      "INTERCEPT",
+      "PROTECT",
+      "BANDIT_PRESSURE",
+      "REGROUP"
+    ],
+    "specialist_actions": [
+      "approach",
+      "retreat",
+      "strafe_left",
+      "strafe_right",
+      "interact",
+      "recover"
+    ]
+  },
+  "supervisor": {
+    "wide_validation_accuracy": 0.8601851851851852,
+    "runtime_validation_accuracy": 0.8861111111111111,
+    "history": [
+      {
+        "epoch": 1,
+        "loss": 0.9200418033894505,
+        "action_loss": 0.9191119622487527,
+        "value_loss": 0.0009298411406978795,
+        "validation_accuracy": 0.8583333333333333
+      },
+      {
+        "epoch": 2,
+        "loss": 0.4110511597750524,
+        "action_loss": 0.41084429331414113,
+        "value_loss": 0.00020686646091128857,
+        "validation_accuracy": 0.8666666666666667
+      },
+      {
+        "epoch": 3,
+        "loss": 0.3754372073767095,
+        "action_loss": 0.37532198129149225,
+        "value_loss": 0.00011522608521725536,
+        "validation_accuracy": 0.8601851851851852
+      }
+    ],
+    "train_samples": 9840,
+    "validation_samples": 2160,
+    "elapsed_seconds": 142.59,
+    "samples": 12000,
+    "teacher_regime_counts": {
+      "PATROL": 2000,
+      "EVACUATE": 2000,
+      "INTERCEPT": 2000,
+      "PROTECT": 2000,
+      "BANDIT_PRESSURE": 2000,
+      "REGROUP": 2000
+    },
+    "teacher": "synthetic strategic rules over generated district states"
+  },
+  "specialists": {
+    "Citizen": {
+      "samples": 7668,
+      "train_samples": 6287,
+      "validation_samples": 1381,
+      "validation_agreement": 0.9572773352643013,
+      "scenarios": [
+        1,
+        3,
+        5,
+        6
+      ],
+      "epochs": 100,
+      "elapsed_seconds": 0.65
+    },
+    "Bandit": {
+      "samples": 7481,
+      "train_samples": 6134,
+      "validation_samples": 1347,
+      "validation_agreement": 0.9524870081662955,
+      "scenarios": [
+        0,
+        1,
+        2,
+        6
+      ],
+      "epochs": 100,
+      "elapsed_seconds": 0.67
+    },
+    "Police": {
+      "samples": 9469,
+      "train_samples": 7764,
+      "validation_samples": 1705,
+      "validation_agreement": 0.9466275659824047,
+      "scenarios": [
+        0,
+        3,
+        4,
+        5,
+        6
+      ],
+      "epochs": 100,
+      "elapsed_seconds": 0.83
+    }
+  },
+  "total_elapsed_seconds": 145.02
+}
