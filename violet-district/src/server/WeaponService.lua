@@ -125,6 +125,19 @@ local function damageNpc(player, target, damage, position)
     end
     if target.Humanoid.Health <= 0 and target.Model:GetAttribute("Archetype") == "Bandit" then
         MonetizationService.AwardBadge(player, "GangHunter")
+        if not player:GetAttribute("CivilianProtectorAwarded") then
+            local npcFolder = getNpcFolder()
+            if npcFolder then
+                for _, model in ipairs(npcFolder:GetChildren()) do
+                    local citizenRoot = model:FindFirstChild("HumanoidRootPart")
+                    if model:GetAttribute("Archetype") == "Citizen" and citizenRoot and (citizenRoot.Position - target.Root.Position).Magnitude <= 45 then
+                        player:SetAttribute("CivilianProtectorAwarded", true)
+                        MonetizationService.AwardBadge(player, "CivilianProtector")
+                        break
+                    end
+                end
+            end
+        end
     end
     return true
 end
@@ -154,8 +167,13 @@ local function useMedicine(player, tool, aimPosition, root, humanoid)
         end
         return
     end
+    local previousHealth = humanoid.Health
     if effect.Heal then
         humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + effect.Heal)
+    end
+    if previousHealth <= 20 and humanoid.Health >= 40 and not player:GetAttribute("SurvivorAwarded") then
+        player:SetAttribute("SurvivorAwarded", true)
+        MonetizationService.AwardBadge(player, "Survivor")
     end
     if effect.Speed then
         local originalSpeed = humanoid.WalkSpeed
@@ -188,6 +206,11 @@ local function handleAction(player, toolName, aimPosition)
     local now = os.clock()
     if now - (cooldowns[player][toolName] or 0) < tool:GetAttribute("Cooldown") then return end
     cooldowns[player][toolName] = now
+    player:SetAttribute("UsedWeaponCategory_" .. category, true)
+    if player:GetAttribute("UsedWeaponCategory_Melee") and player:GetAttribute("UsedWeaponCategory_Firearms") and player:GetAttribute("UsedWeaponCategory_Medicine") and not player:GetAttribute("SimulationMasterAwarded") then
+        player:SetAttribute("SimulationMasterAwarded", true)
+        MonetizationService.AwardBadge(player, "SimulationMaster")
+    end
     if category == "Medicine" then
         useMedicine(player, tool, aimPosition, root, humanoid)
         return
