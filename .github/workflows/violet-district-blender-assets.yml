@@ -1,0 +1,60 @@
+name: Violet District Blender Asset Pack
+
+on:
+  push:
+    branches:
+      - feature/violet-district
+    paths:
+      - "violet-district/assets/blender/build_asset_pack.py"
+      - ".github/workflows/violet-district-blender-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-blender-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+
+      - name: Build editable scene and game-ready GLB assets
+        run: |
+          mkdir -p build/violet-district
+          blender --background --factory-startup \
+            --python violet-district/assets/blender/build_asset_pack.py \
+            -- --output-dir build/violet-district
+
+      - name: Verify outputs
+        run: |
+          test -s build/violet-district/violet_district_architecture.blend
+          test -s build/violet-district/violet_district_complete.glb
+          test -s build/violet-district/violet_district_preview.png
+          test -s build/violet-district/asset_manifest.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("build/violet-district")
+          manifest = json.loads((root / "asset_manifest.json").read_text())
+          assert len([a for a in manifest["assets"] if a["asset_type"] == "building"]) == 8
+          assert len([a for a in manifest["assets"] if a["asset_type"] == "street_prop"]) == 7
+          for item in manifest["assets"]:
+              assert (root / item["file"]).stat().st_size > 1024
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - name: Upload Blender project, GLBs and preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: violet-district-blender-assets
+          path: build/violet-district/
+          if-no-files-found: error
+          retention-days: 30
