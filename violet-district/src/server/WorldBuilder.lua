@@ -1,4 +1,7 @@
-local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
+local Shared = game:GetService("ReplicatedStorage").Shared
+local Config = require(Shared.Config)
+local GeneratedAssets = require(Shared.GeneratedAssets)
+local AssetService = game:GetService("AssetService")
 local WorldBuilder = {}
 
 local PALETTE = {
@@ -80,6 +83,68 @@ local function addSideWindow(parent, name, sideX, y, z, trimColor, facing)
     makePart(parent, name .. "MullionH", Vector3.new(0.35, 0.8, 7.2), Vector3.new(sideX + sign * 1.96, y, z), PALETTE.LightStone, Enum.Material.SmoothPlastic, false)
 end
 
+
+local function addGeneratedBuilding(parent, spec, building)
+    local assetId = GeneratedAssets.GetAssetId(spec.Name)
+    if not assetId then
+        return false
+    end
+
+    local ok, imported = pcall(function()
+        return AssetService:LoadAssetAsync(assetId)
+    end)
+    if not ok or not imported or not imported:IsA("Model") then
+        warn("Generated building could not be loaded:", spec.Name, imported)
+        if imported then imported:Destroy() end
+        return false
+    end
+
+    for _, descendant in ipairs(imported:GetDescendants()) do
+        if descendant:IsA("BasePart") then
+            descendant.Anchored = true
+            descendant.CanCollide = true
+            descendant.CanTouch = false
+            descendant.CanQuery = true
+            descendant.CastShadow = true
+        elseif descendant:IsA("Script") or descendant:IsA("LocalScript") or descendant:IsA("ModuleScript") then
+            descendant:Destroy()
+        end
+    end
+
+    local boundsCFrame, boundsSize = imported:GetBoundingBox()
+    if boundsSize.X <= 0 or boundsSize.Y <= 0 or boundsSize.Z <= 0 then
+        imported:Destroy()
+        warn("Generated building has invalid dimensions:", spec.Name)
+        return false
+    end
+
+    local foundationSide = math.max(spec.Width, spec.Depth) + 18
+    makePart(building, "SquareFoundation", Vector3.new(foundationSide, 3, foundationSide), spec.Position + Vector3.new(0, 1.5, 0), spec.BaseColor or PALETTE.DarkTrim, Enum.Material.Slate)
+    makePart(building, "RaisedPlinth", Vector3.new(spec.Width + 8, 3, spec.Depth + 8), spec.Position + Vector3.new(0, 4.5, 0), spec.TrimColor, Enum.Material.Concrete)
+
+    local scale = math.min(spec.Width / boundsSize.X, spec.Depth / boundsSize.Z)
+    local scaled, scaleError = pcall(function()
+        imported:ScaleTo(scale)
+    end)
+    if not scaled then
+        imported:Destroy()
+        warn("Generated building scaling failed:", spec.Name, scaleError)
+        return false
+    end
+
+    boundsCFrame, boundsSize = imported:GetBoundingBox()
+    local bottomY = spec.Position.Y + 6
+    local offset = Vector3.new(
+        spec.Position.X - boundsCFrame.Position.X,
+        bottomY - (boundsCFrame.Position.Y - boundsSize.Y / 2),
+        spec.Position.Z - boundsCFrame.Position.Z
+    )
+    imported:PivotTo(imported:GetPivot() + offset)
+    imported.Name = spec.Name .. "_GeneratedMesh"
+    imported.Parent = building
+    return true
+end
+
 local function addBuilding(parent, spec)
     local building = makeModel(parent, spec.Name)
     local origin = spec.Position
@@ -88,6 +153,10 @@ local function addBuilding(parent, spec)
     local floorHeight = 18
     local bodyHeight = floors * floorHeight
     local frontZ = origin.Z - depth / 2
+
+    if addGeneratedBuilding(parent, spec, building) then
+        return building
+    end
 
     local foundationSide = math.max(width, depth) + 18
     makePart(building, "SquareFoundation", Vector3.new(foundationSide, 3, foundationSide), origin + Vector3.new(0, 1.5, 0), spec.BaseColor or PALETTE.DarkTrim, Enum.Material.Slate)
