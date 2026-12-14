@@ -222,6 +222,14 @@ function WeaponService.Init()
     action.Name = "WeaponAction"
     action.Parent = remotes
     action.OnServerEvent:Connect(handleAction)
+    local effects = remotes:FindFirstChild("SetImpactEffects") or Instance.new("RemoteEvent")
+    effects.Name = "SetImpactEffects"
+    effects.Parent = remotes
+    effects.OnServerEvent:Connect(function(player, enabled)
+        if type(enabled) == "boolean" then
+            player:SetAttribute("ImpactEffectsEnabled", enabled)
+        end
+    end)
     Players.PlayerAdded:Connect(function(player)
         player.CharacterAdded:Connect(function()
             task.delay(0.35, grantLoadout, player)
