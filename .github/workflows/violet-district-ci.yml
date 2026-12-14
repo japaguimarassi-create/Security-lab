@@ -19,8 +19,10 @@ jobs:
           sudo apt-get install -y lua5.4
       - name: Simulation tests
         run: lua5.4 violet-district/training/tests.lua
-      - name: Training smoke test
-        run: lua5.4 violet-district/training/sim.lua 100
+      - name: Train NPC baseline policy
+        run: |
+          mkdir -p violet-district/training/artifacts
+          lua5.4 violet-district/training/train.lua 20000
       - name: Install Rojo
         uses: Roblox/setup-foreman@v3
         with:
@@ -33,5 +35,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: violet-district-place
-          path: build/VioletDistrict.rbxlx
+          path: |
+            build/VioletDistrict.rbxlx
+            violet-district/training/artifacts/policy.txt
           if-no-files-found: error
