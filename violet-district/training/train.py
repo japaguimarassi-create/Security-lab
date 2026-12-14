@@ -213,7 +213,7 @@ def lua_vector(values):
 def lua_matrix(matrix):
     return "{\n" + ",\n".join("    " + lua_vector(row) for row in matrix) + "\n}"
 
-def write_luau_policy(payload, path):
+def write_luau_policy(payload, path, actions=ACTIONS):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     lines = [
         "local Mean = " + lua_vector(payload["input_mean"]),
@@ -243,8 +243,8 @@ def write_luau_policy(payload, path):
         "    return bestIndex",
         "end",
         "",
-        "Policy.Actions = { " + ", ".join('"' + action + '"' for action in ACTIONS) + " }",
-        "Policy.Architecture = { Inputs = " + str(FEATURE_COUNT) + ", Hidden = " + str(len(payload["b1"])) + ", Outputs = " + str(ACTION_COUNT) + " }",
+        "Policy.Actions = { " + ", ".join('"' + action + '"' for action in actions) + " }",
+        "Policy.Architecture = { Inputs = " + str(len(payload["input_mean"])) + ", Hidden = " + str(len(payload["b1"])) + ", Outputs = " + str(len(actions)) + " }",
         "",
         "return Policy",
         "",
