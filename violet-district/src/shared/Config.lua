@@ -26,10 +26,13 @@ Config.Visuals = {
 }
 
 Config.Training = {
-    ReferenceWidth = 20000,
-    ReferenceDepth = 20,
-    Episodes = 2000,
+    Width = 20000,
+    Depth = 20,
+    Episodes = 640,
+    StepsPerEpisode = 12,
     Seed = 41721,
+    Architecture = "circular-3-neighbor-shared-kernel",
+    RuntimeHiddenUnits = 32,
 }
 
 Config.Monetization = {
