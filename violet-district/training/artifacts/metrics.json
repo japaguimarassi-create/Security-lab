@@ -1,0 +1,73 @@
+{
+  "architecture": {
+    "name": "VioletSparseDeep20K",
+    "neurons_per_layer": 20000,
+    "layers": 20,
+    "total_hidden_neuron_slots": 400000,
+    "connectivity": "circular 3-neighbor shared kernels",
+    "parameter_sharing": "position-shared convolution kernels",
+    "runtime_policy": "32-unit student MLP exported to Luau"
+  },
+  "training": {
+    "episodes": 640,
+    "steps_per_episode_max": 12,
+    "samples": 7636,
+    "train_samples": 6261,
+    "validation_samples": 1375,
+    "epochs": 3,
+    "batch_size": 64,
+    "seed": 41721,
+    "wide_validation_accuracy": 0.9316363636363636,
+    "runtime_policy_validation_accuracy": 0.9483636363636364,
+    "scenario_validation_accuracy": {
+      "pursuit": 0.9456521739130435,
+      "escape": 0.9536082474226805,
+      "combat": 0.9242424242424242,
+      "patrol": 0.9481865284974094,
+      "protect": 0.9299065420560748,
+      "rescue": 0.9663461538461539,
+      "obstacle": 0.9728260869565217
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "loss": 1.1644586658981932,
+        "action_loss": 1.1607265934652211,
+        "value_loss": 0.0037320724329721108,
+        "validation_accuracy": 0.7890909090909091
+      },
+      {
+        "epoch": 2,
+        "loss": 0.46080785042090144,
+        "action_loss": 0.4602831577768131,
+        "value_loss": 0.0005246926440883485,
+        "validation_accuracy": 0.8967272727272727
+      },
+      {
+        "epoch": 3,
+        "loss": 0.34164465509969216,
+        "action_loss": 0.34125375975759664,
+        "value_loss": 0.000390895342095565,
+        "validation_accuracy": 0.9316363636363636
+      }
+    ],
+    "elapsed_seconds": 45.04
+  },
+  "tasks": [
+    "pursuit",
+    "escape",
+    "combat",
+    "patrol",
+    "protect",
+    "rescue",
+    "obstacle"
+  ],
+  "actions": [
+    "approach",
+    "retreat",
+    "strafe_left",
+    "strafe_right",
+    "interact",
+    "recover"
+  ]
+}
