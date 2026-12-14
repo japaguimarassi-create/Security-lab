@@ -70,7 +70,7 @@ local function runBrain(model, humanoid, root)
                         moveToward(root, root.Position + Vector3.new(random:NextNumber(-18, 18), 0, random:NextNumber(-18, 18)), 5)
                     end
                 elseif kind == "Police" and distance and distance < 45 then
-                    humanoid:MoveTo(target.Position)
+                    moveToward(root, target.Position, 8)
                 end
             end
             task.wait(Config.NPC.DecisionInterval)
