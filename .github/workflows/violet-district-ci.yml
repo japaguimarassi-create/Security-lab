@@ -22,7 +22,9 @@ jobs:
       - name: Training smoke test
         run: lua5.4 violet-district/training/sim.lua 100
       - name: Install Rojo
-        uses: Roblox/setup-foreman@v1
+        uses: Roblox/setup-foreman@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Build place
         run: |
           mkdir -p build
