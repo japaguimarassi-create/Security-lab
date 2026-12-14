@@ -58,6 +58,6 @@ A compact square watchtower for a classic Roblox arena, very wide square stone b
 ## Generation status
 
 - Meshy: generation not started. The connected account returned 0 available generation credits on 2026-12-14.
-- Tripo 3D: generation not started. The connected workspace is authenticated, but its current Mesh generation capability reports unavailable.
+- Tripo 3D: generation not started. The GitHub workflow is prepared and requires a TRIPO_API_KEY repository secret.
 - The world currently uses native Roblox Parts arranged by WorldBuilder.lua in the required square-base block style. These are real in-game structures, not imported GLB assets.
 - Replace a procedural landmark with its corresponding GLB only after a generator returns a completed model and the Roblox asset-upload/publishing route has been tested. Keep the native-Part version as a fallback for mobile and failed imports.
