@@ -17,7 +17,7 @@
     "epochs": 3,
     "batch_size": 64,
     "seed": 41721,
-    "wide_validation_accuracy": 0.9316363636363636,
+    "wide_validation_accuracy": 0.9323636363636364,
     "runtime_policy_validation_accuracy": 0.9483636363636364,
     "scenario_validation_accuracy": {
       "pursuit": 0.9456521739130435,
@@ -31,27 +31,27 @@
     "history": [
       {
         "epoch": 1,
-        "loss": 1.1644586658981932,
-        "action_loss": 1.1607265934652211,
-        "value_loss": 0.0037320724329721108,
-        "validation_accuracy": 0.7890909090909091
+        "loss": 1.1655120565793573,
+        "action_loss": 1.1617463942693205,
+        "value_loss": 0.0037656623100367735,
+        "validation_accuracy": 0.7876363636363637
       },
       {
         "epoch": 2,
-        "loss": 0.46080785042090144,
-        "action_loss": 0.4602831577768131,
-        "value_loss": 0.0005246926440883485,
+        "loss": 0.4619243878895555,
+        "action_loss": 0.461410437311445,
+        "value_loss": 0.0005139505781105016,
         "validation_accuracy": 0.8967272727272727
       },
       {
         "epoch": 3,
-        "loss": 0.34164465509969216,
-        "action_loss": 0.34125375975759664,
-        "value_loss": 0.000390895342095565,
-        "validation_accuracy": 0.9316363636363636
+        "loss": 0.34156522624597324,
+        "action_loss": 0.34115286232257375,
+        "value_loss": 0.0004123639233994811,
+        "validation_accuracy": 0.9323636363636364
       }
     ],
-    "elapsed_seconds": 45.04
+    "elapsed_seconds": 39.46
   },
   "tasks": [
     "pursuit",
