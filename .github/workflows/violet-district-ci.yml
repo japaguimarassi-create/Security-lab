@@ -1,4 +1,7 @@
 name: Violet District CI
+concurrency:
+  group: violet-district-${{ github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: [feature/violet-district]
