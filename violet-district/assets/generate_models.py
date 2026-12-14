@@ -123,7 +123,7 @@ def tripo_generate(prompt, api_key):
         "texture": True,
         "pbr": True,
         "texture_quality": "standard",
-        "smart_low_poly": True,
+        "quad": True,
         "auto_size": True
     }
     created = check_response(
