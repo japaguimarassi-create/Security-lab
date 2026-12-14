@@ -514,8 +514,6 @@ so those files are not claimed as imported or included in this Blender scene.
 
 scene.unit_settings.system="METRIC"
 scene.unit_settings.scale_length=1.0
-available_engines = {item.identifier for item in scene.render.bl_rna.properties["engine"].enum_items}
-# Render engine was selected from Blender's supported engine list above. if "BLENDER_EEVEE_NEXT" in available_engines else "BLENDER_EEVEE" if "BLENDER_EEVEE" in available_engines else "BLENDER_WORKBENCH"
 scene.render.resolution_x=1400
 scene.render.resolution_y=1000
 scene.render.resolution_percentage=100
@@ -587,7 +585,10 @@ scene.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.095, 0.105, 0.14, 1.0)
 world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.48
-scene.render.engine = "BLENDER_EEVEE_NEXT"
+try:
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
+except TypeError:
+    scene.render.engine = "BLENDER_EEVEE"
 scene.render.resolution_x = 1800
 scene.render.resolution_y = 1280
 scene.render.resolution_percentage = 100
