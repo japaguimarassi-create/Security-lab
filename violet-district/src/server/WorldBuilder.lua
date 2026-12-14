@@ -246,6 +246,16 @@ end
 
 local function addWatchtower(parent, name, position, color)
     local tower = makeModel(parent, name)
+    if addGeneratedBuilding(parent, {
+        Name = "ArenaTower",
+        Position = position,
+        Width = 34,
+        Depth = 34,
+        BaseColor = PALETTE.DarkTrim,
+        TrimColor = PALETTE.LightStone,
+    }, tower) then
+        return tower
+    end
     makePart(tower, "SquareTowerBase", Vector3.new(34, 3, 34), position + Vector3.new(0, 1.5, 0), PALETTE.DarkTrim, Enum.Material.Slate)
     makePart(tower, "TowerBody", Vector3.new(22, 36, 22), position + Vector3.new(0, 21, 0), color, Enum.Material.SmoothPlastic)
     makePart(tower, "UpperDeck", Vector3.new(32, 3, 32), position + Vector3.new(0, 40.5, 0), PALETTE.LightStone, Enum.Material.Concrete)
