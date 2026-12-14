@@ -28,6 +28,10 @@
     "BanditHideout": {
       "Meshy": 0,
       "Tripo": 0
+    },
+    "ArenaTower": {
+      "Meshy": 0,
+      "Tripo": 0
     }
   }
 }
