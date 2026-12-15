@@ -1,4 +1,5 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local PathfindingService = game:GetService("PathfindingService")
 local Config = require(ReplicatedStorage.Shared.Config)
 
 local EmergencyService = {}
@@ -93,22 +94,44 @@ local function moveModel(model, destination, speed, patient, timeout)
     local patientRoot = patient and getRoot(patient)
     if not root then return false end
 
-    local started = os.clock()
-    while model.Parent and (root.Position - destination).Magnitude > 2.5 do
-        if not alive(model) or (patient and not alive(patient)) then return false end
-        local offset = destination - root.Position
-        local planar = Vector3.new(offset.X, 0, offset.Z)
-        if planar.Magnitude > 0.15 then
-            local distance = math.min(speed * 0.12, planar.Magnitude)
-            local nextPosition = root.Position + planar.Unit * distance
-            root.CFrame = CFrame.lookAt(nextPosition, nextPosition + planar.Unit)
-            if patientRoot then
-                patientRoot.CFrame = root.CFrame * CFrame.new(0, 0, -3.5)
-            end
+    local waypoints = {}
+    local path = PathfindingService:CreatePath({
+        AgentRadius = 2.5,
+        AgentHeight = 5,
+        AgentCanJump = false,
+        WaypointSpacing = 7,
+    })
+    local computed = pcall(function()
+        path:ComputeAsync(root.Position, destination)
+    end)
+
+    if computed and path.Status == Enum.PathStatus.Success then
+        for _, waypoint in ipairs(path:GetWaypoints()) do
+            table.insert(waypoints, waypoint.Position)
         end
-        if os.clock() - started > (timeout or RESCUE_TIMEOUT) then return false end
-        task.wait(0.12)
+    else
+        table.insert(waypoints, destination)
     end
+
+    local started = os.clock()
+    for _, waypoint in ipairs(waypoints) do
+        while model.Parent and (root.Position - waypoint).Magnitude > 2.5 do
+            if not alive(model) or (patient and not alive(patient)) then return false end
+            local offset = waypoint - root.Position
+            local planar = Vector3.new(offset.X, 0, offset.Z)
+            if planar.Magnitude > 0.15 then
+                local distance = math.min(speed * 0.12, planar.Magnitude)
+                local nextPosition = root.Position + planar.Unit * distance
+                root.CFrame = CFrame.lookAt(nextPosition, nextPosition + planar.Unit)
+                if patientRoot then
+                    patientRoot.CFrame = root.CFrame * CFrame.new(0, 0, -3.5)
+                end
+            end
+            if os.clock() - started > (timeout or RESCUE_TIMEOUT) then return false end
+            task.wait(0.12)
+        end
+    end
+
     return alive(model) and (not patient or alive(patient))
 end
 
@@ -265,6 +288,7 @@ beginRescue = function(patient, folder)
     patient:SetAttribute("EmergencyRequested", true)
     patient:SetAttribute("EmergencyState", "CALLING")
     patient:SetAttribute("Injured", true)
+    showStatus(patient, "INJURED", Color3.fromRGB(245, 105, 115), 6)
     rescuer:SetAttribute("EmergencyBusy", true)
     rescuer:SetAttribute("EmergencyTask", "CALL_AMBULANCE")
     showStatus(rescuer, "CALLING AMBULANCE", Color3.fromRGB(255, 218, 110), 4)
@@ -284,6 +308,7 @@ beginRescue = function(patient, folder)
 
             patient:SetAttribute("EmergencyState", "WAITING_FOR_AMBULANCE")
             rescuer:SetAttribute("EmergencyTask", "WAIT_FOR_AMBULANCE")
+            showStatus(patient, "WAITING FOR AMBULANCE", Color3.fromRGB(120, 220, 255), 5)
             showStatus(rescuer, "AMBULANCE ON THE WAY", Color3.fromRGB(120, 220, 255), 5)
 
             local startZ = town.Z + ROAD_START_OFFSET
