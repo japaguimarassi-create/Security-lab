@@ -74,7 +74,7 @@ local function nearestRescuer(patient, folder)
             if candidate ~= patient
                 and candidate:GetAttribute("Archetype") == archetype
                 and not candidate:GetAttribute("EmergencyBusy")
-                and not candidate:GetAttribute("EmergencyState")
+                and not candidate:GetAttribute("Injured")
                 and alive(candidate) then
                 local root = getRoot(candidate)
                 local distance = (root.Position - patientRoot.Position).Magnitude
@@ -329,6 +329,13 @@ local function monitorNPC(model, folder)
     model:SetAttribute("EmergencyMonitorConnected", true)
 
     humanoid.HealthChanged:Connect(function(health)
+        if health > INJURY_THRESHOLD and model:GetAttribute("EmergencyState") == "WAITING_FOR_HELP" then
+            model:SetAttribute("Injured", false)
+            model:SetAttribute("EmergencyState", nil)
+            model:SetAttribute("EmergencyAttempts", 0)
+            model:SetAttribute("EmergencyRequested", false)
+            return
+        end
         if health <= 0 or health > INJURY_THRESHOLD or activePatients[model] then return end
         if model:GetAttribute("EmergencyState") == "TRANSPORTING" then return end
         beginRescue(model, folder)
