@@ -23,7 +23,9 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
+          python3 -c "import numpy; print('NumPy', numpy.__version__)"
+          blender --background --python-expr "import numpy; print('Blender NumPy', numpy.__version__)"
           blender --version
 
       - name: Build editable scene and game-ready GLB assets
