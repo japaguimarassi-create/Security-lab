@@ -58,7 +58,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender python3-numpy
+          sudo apt-get install -y blender python3-numpy libegl1 libgl1-mesa-dri libgbm1
           blender --version
       - name: Build editable Blender scene and game-ready GLBs
         run: |
@@ -141,7 +141,18 @@ jobs:
           git add             violet-district/src/shared/NeuralPolicy.lua             violet-district/src/shared/SupervisorPolicy.lua             violet-district/src/shared/AgentPolicyCitizen.lua             violet-district/src/shared/AgentPolicyBandit.lua             violet-district/src/shared/AgentPolicyPolice.lua             violet-district/training/artifacts/metrics.json             violet-district/training/artifacts/multiagent_metrics.json             violet-district/training/artifacts/student_model.json             violet-district/training/artifacts/supervisor_wide.npz             violet-district/training/artifacts/supervisor_student.json             violet-district/training/artifacts/agent_citizen.json             violet-district/training/artifacts/agent_bandit.json             violet-district/training/artifacts/agent_police.json             violet-district/training/artifacts/wide_network.npz
           if ! git diff --cached --quiet; then
             git commit -m "chore: store trained Violet District neural hierarchy [skip ci]"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            for attempt in 1 2 3; do
+              git fetch origin "${GITHUB_REF_NAME}"
+              git rebase "origin/${GITHUB_REF_NAME}"
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Could not push trained policies after three rebase attempts." >&2
+                exit 1
+              fi
+              sleep 2
+            done
           fi
       - name: Install Rojo
         uses: Roblox/setup-foreman@v3
