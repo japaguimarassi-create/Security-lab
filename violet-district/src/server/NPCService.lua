@@ -22,20 +22,67 @@ local function makeNPC(kind, position, parent)
     local model = Instance.new("Model")
     model.Name = kind
     model:SetAttribute("Archetype", kind)
+
     local root = Instance.new("Part")
     root.Name = "HumanoidRootPart"
-    root.Shape = Enum.PartType.Ball
-    root.Size = Vector3.new(4, 4, 4)
+    root.Size = Vector3.new(2, 2, 1)
     root.Position = position
-    root.Color = COLORS[kind]
-    root.Material = Enum.Material.SmoothPlastic
+    root.Transparency = 1
     root.Anchored = true
+    root.CanCollide = false
+    root.CanTouch = false
+    root.CanQuery = false
     root.Parent = model
+    model.PrimaryPart = root
+
+    local palette = {
+        Citizen = { Shirt = Color3.fromRGB(70, 155, 230), Pants = Color3.fromRGB(42, 55, 78) },
+        Bandit = { Shirt = Color3.fromRGB(175, 58, 70), Pants = Color3.fromRGB(55, 42, 55) },
+        Police = { Shirt = Color3.fromRGB(65, 95, 190), Pants = Color3.fromRGB(30, 42, 72) },
+    }
+    local outfit = palette[kind] or palette.Citizen
+    local skin = Color3.fromRGB(220, 183, 151)
+
+    local function bodyPart(name, size, offset, color)
+        local part = Instance.new("Part")
+        part.Name = name
+        part.Size = size
+        part.CFrame = root.CFrame * CFrame.new(offset)
+        part.Color = color
+        part.Material = Enum.Material.SmoothPlastic
+        part.Anchored = false
+        part.CanCollide = false
+        part.CanTouch = false
+        part.CanQuery = false
+        part.Massless = true
+        part.TopSurface = Enum.SurfaceType.Smooth
+        part.BottomSurface = Enum.SurfaceType.Smooth
+        part.Parent = model
+
+        local weld = Instance.new("WeldConstraint")
+        weld.Part0 = root
+        weld.Part1 = part
+        weld.Parent = part
+        return part
+    end
+
+    bodyPart("Torso", Vector3.new(2, 2, 1), Vector3.new(0, 0, 0), outfit.Shirt)
+    bodyPart("Head", Vector3.new(1.25, 1.25, 1.25), Vector3.new(0, 1.65, 0), skin)
+    bodyPart("LeftArm", Vector3.new(0.8, 2, 0.8), Vector3.new(-1.4, 0, 0), outfit.Shirt)
+    bodyPart("RightArm", Vector3.new(0.8, 2, 0.8), Vector3.new(1.4, 0, 0), outfit.Shirt)
+    bodyPart("LeftLeg", Vector3.new(0.9, 2, 0.9), Vector3.new(-0.5, -2, 0), outfit.Pants)
+    bodyPart("RightLeg", Vector3.new(0.9, 2, 0.9), Vector3.new(0.5, -2, 0), outfit.Pants)
+
     local humanoid = Instance.new("Humanoid")
     humanoid.MaxHealth, humanoid.Health = 100, 100
     humanoid.WalkSpeed = kind == "Citizen" and 15 or 13
+    humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+    humanoid.NameDisplayDistance = 0
+    humanoid.HealthDisplayDistance = 0
+    humanoid.BreakJointsOnDeath = false
+    humanoid.RequiresNeck = false
     humanoid.Parent = model
-    model.PrimaryPart = root
+
     model.Parent = parent
     return model, humanoid, root
 end
