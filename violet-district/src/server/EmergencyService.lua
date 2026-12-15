@@ -3,6 +3,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 
 local EmergencyService = {}
 local activePatients = setmetatable({}, { __mode = "k" })
+local beginRescue
 
 local INJURY_THRESHOLD = 38
 local RESCUE_DISTANCE = 110
@@ -241,7 +242,7 @@ local function resetRescue(patient, rescuer, retry)
     end
 end
 
-function beginRescue(patient, folder)
+beginRescue = function(patient, folder)
     if activePatients[patient] or not alive(patient) then return end
     local humanoid = getHumanoid(patient)
     if humanoid.Health > INJURY_THRESHOLD then return end
