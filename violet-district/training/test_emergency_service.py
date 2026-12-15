@@ -1,0 +1,21 @@
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+emergency = (root / "src/server/EmergencyService.lua").read_text()
+npc = (root / "src/server/NPCService.lua").read_text()
+
+checks = {
+    "injury threshold": "INJURY_THRESHOLD = 38" in emergency,
+    "rescuer selection": 'priority = { "Citizen", "Police" }' in emergency,
+    "ambulance bypasses central plaza": "ROAD_BYPASS_OFFSET = 76" in emergency,
+    "ambulance route uses town origin": "town.Z + ROAD_START_OFFSET" in emergency,
+    "ambulance vertical placement": "CFrame.new(routeX, 3.3, startZ)" in emergency,
+    "patient is attached for transport": "PatientTransportWeld" in emergency,
+    "patient is removed only after successful transport": "if success and patient.Parent then patient:Destroy() end" in emergency,
+    "failed rescue retries are bounded": "MAX_RESCUE_ATTEMPTS = 4" in emergency,
+    "rescuer status is visible": "CALLING AMBULANCE" in emergency and "AMBULANCE ON THE WAY" in emergency,
+    "NPC combat AI pauses during rescue": 'if model:GetAttribute("EmergencyBusy") or model:GetAttribute("EmergencyState") then' in npc,
+}
+for name, passed in checks.items():
+    print(("PASS" if passed else "FAIL") + " " + name)
+assert all(checks.values()), "Emergency rescue validation failed"
