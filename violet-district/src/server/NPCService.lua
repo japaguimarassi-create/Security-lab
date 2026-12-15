@@ -341,6 +341,10 @@ end
 local function runBrain(model, humanoid, root, folder)
     task.spawn(function()
         while model.Parent and humanoid.Health > 0 do
+            if model:GetAttribute("EmergencyBusy") or model:GetAttribute("EmergencyState") then
+                task.wait(0.2)
+                continue
+            end
             local kind = model:GetAttribute("Archetype")
             local target, targetHumanoid, distance = findTarget(kind, model, root, folder)
             local strategy = folder:GetAttribute("GlobalStrategy") or "PATROL"
