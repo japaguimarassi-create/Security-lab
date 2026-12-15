@@ -1,5 +1,6 @@
 local TweenService = game:GetService("TweenService")
-local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Shared.Config)
 
 local EmergencyService = {}
 local activePatients = {}
@@ -8,8 +9,8 @@ local random = Random.new()
 local INJURY_THRESHOLD = 38
 local RESCUE_DISTANCE = 95
 local PICKUP_TIMEOUT = 90
-local ROAD_START = -220
-local ROAD_END = 220
+local ROAD_START_OFFSET = -220
+local ROAD_END_OFFSET = 220
 
 local function alive(model)
     local humanoid = model and model:FindFirstChildOfClass("Humanoid")
@@ -160,10 +161,10 @@ local function runRescue(patient, folder)
     rescuer:SetAttribute("EmergencyBusy", true)
     rescuer:SetAttribute("EmergencyTask", "CALL_AMBULANCE")
 
-    local direction = patientRoot.Position.Z >= 0 and 1 or -1
-    local pickupZ = math.clamp(patientRoot.Position.Z, -160, 160)
-    local safeSide = patientRoot.Position.X >= 0 and 10 or -10
-    local safePoint = Vector3.new(safeSide, patientRoot.Position.Y, pickupZ)
+    local townOrigin = Config.World.TownOrigin
+    local pickupZ = math.clamp(patientRoot.Position.Z, townOrigin.Z - 160, townOrigin.Z + 160)
+    local safeSide = patientRoot.Position.X >= townOrigin.X and 10 or -10
+    local safePoint = Vector3.new(townOrigin.X + safeSide, patientRoot.Position.Y, pickupZ)
 
     moveNPC(rescuer, patientRoot.Position, 8)
     if not alive(patient) or not alive(rescuer) then
@@ -185,12 +186,12 @@ local function runRescue(patient, folder)
     patient:SetAttribute("EmergencyState", "WAITING_FOR_AMBULANCE")
     rescuer:SetAttribute("EmergencyTask", "WAIT_FOR_AMBULANCE")
 
-    local ambulance = makeAmbulance(folder.Parent, ROAD_START)
+    local ambulance = makeAmbulance(folder.Parent, townOrigin.Z + ROAD_START_OFFSET)
     local stopZ = pickupZ
-    local currentZ = ROAD_START
+    local currentZ = townOrigin.Z + ROAD_START_OFFSET
     while ambulance.Parent and currentZ < stopZ do
         currentZ = math.min(currentZ + 2.2, stopZ)
-        ambulance:PivotTo(CFrame.new(0, 0, currentZ))
+        ambulance:PivotTo(CFrame.new(townOrigin.X, 0, currentZ))
         task.wait(0.035)
     end
     task.wait(1.4)
@@ -202,7 +203,7 @@ local function runRescue(patient, folder)
     task.wait(1.2)
 
     rescuer:SetAttribute("EmergencyTask", "RETURN_TO_ROUTE")
-    local exitZ = ROAD_END
+    local exitZ = townOrigin.Z + ROAD_END_OFFSET
     currentZ = stopZ
     while ambulance.Parent and currentZ < exitZ do
         currentZ = math.min(currentZ + 2.8, exitZ)
