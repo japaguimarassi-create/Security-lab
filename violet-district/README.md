@@ -15,7 +15,8 @@ Independent Roblox experience foundation in Security-lab, branch feature/violet-
 - Server-validated palette access, game-pass purchase prompts and repeatable palette expansion products.
 - First-combat, bridge-crossing, town-arrival and bandit-hunter badge award hooks.
 - A generated neural-policy module used by NPCService.
-- Mobile settings panel and configurable visual palettes.
+- Responsive mobile/desktop combat HUD, mobile settings panel and configurable visual palettes.
+- Civilian emergency rescue: nearby Citizens or Police escort injured civilians to a curb, call a visible ambulance and load the patient for transport.
 - Server-side game-pass ownership checks, persistent Developer Product receipts and badge-awarding helpers.
 - GitHub Actions place build and opt-in Roblox publishing workflow.
 
@@ -85,6 +86,13 @@ GitHub Actions runs Lua/Python tests, trains the primary network, the wide strat
 
 ## Publishing
 
-The manual publishing workflow requires ROBLOX_API_KEY, ROBLOX_UNIVERSE_ID and ROBLOX_PLACE_ID repository secrets. It publishes only to the explicitly configured Roblox place.
+The publishing workflow uses the Roblox Assets API to update the explicitly configured existing place. It requires these GitHub Actions repository secrets:
 
-Roblox must issue the Universe ID, Place ID, badge IDs, game-pass IDs and Developer Product IDs. The current repository has working server-side purchase/receipt handlers and award hooks, but the IDs are placeholders until configured in Roblox Creator Dashboard. Publishing remains disabled until the required IDs and API key are configured. The project uses stylized violet impact effects rather than anatomical gore.
+- ROBLOX_API_KEY
+- ROBLOX_PLACE_ID
+
+Create the API key under your Roblox user account in Creator Dashboard. Add the target experience under Access Permissions and grant the publish operation (universe:publish). Group-owned API keys cannot be granted this permission. The Place ID is the number after /places/ in the experience's Creator Dashboard URL. Keep the key only in GitHub Actions Secrets; never commit it.
+
+The release commit on this branch makes one guarded publication attempt. Later normal commits do not publish automatically. To publish another version manually, run **Violet District Publish** and type PUBLISH into its confirmation input. The workflow waits for Roblox's asynchronous operation and only reports success when Roblox confirms isPublished=true.
+
+Publishing a place version does not by itself change the experience's audience visibility. For a public launch, set the experience's access/visibility to Public in Creator Dashboard and complete any Roblox eligibility or content-review steps shown there. Badge IDs, game-pass IDs and Developer Product IDs remain zero placeholders until configured in Creator Dashboard. The project uses stylized violet impact effects rather than anatomical gore.

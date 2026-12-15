@@ -32,6 +32,15 @@ jobs:
           mkdir -p build
           rojo build violet-district/default.project.json -o build/VioletDistrict.rbxlx
           test -s build/VioletDistrict.rbxlx
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("build/VioletDistrict.rbxlx").getroot()
+          assert root.tag == "roblox", "Rojo output is not a Roblox XML place"
+          classes = {"Script", "LocalScript", "ModuleScript"}
+          scripts = [item for item in root.findall(".//Item") if item.get("class") in classes]
+          assert len(scripts) >= 18, f"Expected at least 18 scripts, found {len(scripts)}"
+          print(f"Validated Roblox place XML: {len(scripts)} scripts")
+          PY
       - name: Upload Roblox place file
         uses: actions/upload-artifact@v4
         with:
@@ -49,11 +58,13 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
           blender --version
       - name: Build editable Blender scene and game-ready GLBs
         run: |
           mkdir -p build/violet-district
+          export PYTHONPATH="/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
+          blender --background --factory-startup --python-expr "import numpy; print('Blender NumPy:', numpy.__version__)"
           blender --background --factory-startup --python violet-district/assets/blender/build_asset_pack.py -- --output-dir build/violet-district
       - name: Verify the 8 buildings and 7 street props
         run: |

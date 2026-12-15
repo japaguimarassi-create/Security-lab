@@ -126,12 +126,18 @@ local function findTarget(kind, model, root, folder)
         return nearestNPC(root.Position, folder, "Bandit", model, radius)
     end
 
-    local playerRoot, playerHumanoid, playerDistance = nearestPlayer(root.Position, radius)
+    local targetRoot, targetHumanoid, targetDistance = nearestPlayer(root.Position, radius)
     local policeRoot, policeHumanoid, policeDistance = nearestNPC(root.Position, folder, "Police", model, radius)
-    if policeDistance and (not playerDistance or policeDistance < playerDistance) then
-        return policeRoot, policeHumanoid, policeDistance
+    if policeDistance and (not targetDistance or policeDistance < targetDistance) then
+        targetRoot, targetHumanoid, targetDistance = policeRoot, policeHumanoid, policeDistance
     end
-    return playerRoot, playerHumanoid, playerDistance
+
+    local citizenRoot, citizenHumanoid, citizenDistance = nearestNPC(root.Position, folder, "Citizen", model, radius)
+    if citizenDistance and (not targetDistance or citizenDistance < targetDistance) then
+        targetRoot, targetHumanoid, targetDistance = citizenRoot, citizenHumanoid, citizenDistance
+    end
+
+    return targetRoot, targetHumanoid, targetDistance
 end
 
 local function moveToward(root, destination, speed)

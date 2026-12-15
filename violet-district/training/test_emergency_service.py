@@ -17,6 +17,7 @@ checks = {
     "patient is removed only after successful transport": "if success and patient.Parent then patient:Destroy() end" in emergency,
     "failed rescue retries are bounded": "MAX_RESCUE_ATTEMPTS = 4" in emergency,
     "rescuer status is visible": "CALLING AMBULANCE" in emergency and "AMBULANCE ON THE WAY" in emergency,
+    "bandits can target civilians": 'nearestNPC(root.Position, folder, "Citizen", model, radius)' in npc,
     "NPC combat AI pauses during active rescue": 'if model:GetAttribute("EmergencyBusy") or model:GetAttribute("EmergencyState") == "WAITING_FOR_HELP" then' in npc,
     "recovered NPCs can return to simulation": 'model:SetAttribute("EmergencyState", nil)' in emergency,
     "NPCs have visible blocky bodies": all(f'bodyPart("{part}"' in npc for part in ["Torso", "Head", "LeftArm", "RightArm", "LeftLeg", "RightLeg"]),
