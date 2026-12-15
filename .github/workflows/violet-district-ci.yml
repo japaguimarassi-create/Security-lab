@@ -16,6 +16,30 @@ on:
 permissions:
   contents: write
 jobs:
+  quick-place:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout current Violet District source
+        uses: actions/checkout@v4
+      - name: Install Rojo
+        uses: Roblox/setup-foreman@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          allow-external-github-orgs: true
+      - name: Build Roblox place file
+        run: |
+          mkdir -p build
+          rojo build violet-district/default.project.json -o build/VioletDistrict.rbxlx
+          test -s build/VioletDistrict.rbxlx
+      - name: Upload Roblox place file
+        uses: actions/upload-artifact@v4
+        with:
+          name: violet-district-place
+          path: build/VioletDistrict.rbxlx
+          if-no-files-found: error
+          retention-days: 30
+
   blender-assets:
     runs-on: ubuntu-latest
     timeout-minutes: 20
