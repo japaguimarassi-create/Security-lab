@@ -69,6 +69,8 @@ jobs:
           sudo apt-get install -y lua5.4
       - name: Run Lua simulation tests
         run: lua5.4 violet-district/training/tests.lua
+      - name: Validate emergency rescue behavior
+        run: python violet-district/training/test_emergency_service.py
       - name: Train Lua baseline
         run: |
           mkdir -p violet-district/training/artifacts
