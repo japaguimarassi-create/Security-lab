@@ -1,11 +1,14 @@
 name: Violet District Publish
 on:
   push:
-    branches: [feature/violet-district]
+    branches:
+      - feature/violet-district
+    paths:
+      - .github/workflows/violet-district-publish.yml
   workflow_dispatch:
     inputs:
       confirm_publish:
-        description: Type PUBLISH to upload the current build to the configured Roblox place
+        description: Type PUBLISH to publish this build to the configured Roblox place
         required: true
         type: string
 permissions:
@@ -15,7 +18,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: ${{ (github.event_name == 'push' && github.event.head_commit.message == 'release: publish Violet District [publish-once-2026-12-15]') || (github.event_name == 'workflow_dispatch' && inputs.confirm_publish == 'PUBLISH') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -24,16 +26,36 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           allow-external-github-orgs: true
-      - name: Install Lua validation runtime
+      - name: Gate, validate, build and publish
+        shell: bash
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          ROBLOX_PLACE_ID: ${{ secrets.ROBLOX_PLACE_ID }}
+          CONFIRM_PUBLISH: ${{ inputs.confirm_publish }}
         run: |
+          set -euo pipefail
+
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            event_message="$(python3 -c 'import json, os; print(json.load(open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8"))["head_commit"]["message"])')"
+            if [[ "$event_message" != "release: publish Violet District [publish-once-2026-12-15-retry]" ]]; then
+              echo "This push is not the one-time release commit; no Roblox upload was attempted."
+              echo "Release skipped: missing one-time release marker." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          elif [[ "$CONFIRM_PUBLISH" != "PUBLISH" ]]; then
+            echo "Manual publication requires the exact confirmation PUBLISH."
+            exit 0
+          fi
+
+          test -n "$ROBLOX_API_KEY" || { echo "Missing ROBLOX_API_KEY repository secret." >&2; exit 1; }
+          test -n "$ROBLOX_PLACE_ID" || { echo "Missing ROBLOX_PLACE_ID repository secret." >&2; exit 1; }
+          [[ "$ROBLOX_PLACE_ID" =~ ^[0-9]+$ ]] || { echo "ROBLOX_PLACE_ID must contain only digits." >&2; exit 1; }
+
           sudo apt-get update
           sudo apt-get install -y lua5.4
-      - name: Validate emergency behavior and simulations
-        run: |
           lua5.4 violet-district/training/tests.lua
           python3 violet-district/training/test_emergency_service.py
-      - name: Build and validate Roblox place
-        run: |
+
           mkdir -p build
           rojo build violet-district/default.project.json -o build/VioletDistrict.rbxlx
           test -s build/VioletDistrict.rbxlx
@@ -46,19 +68,9 @@ jobs:
           assert len(scripts) >= 18, f"Expected at least 18 scripts, found {len(scripts)}"
           print(f"Release build validated: {len(scripts)} scripts")
           PY
-      - name: Publish place version to Roblox
-        id: publish
-        env:
-          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
-          ROBLOX_PLACE_ID: ${{ secrets.ROBLOX_PLACE_ID }}
-        run: |
-          set -euo pipefail
-          test -n "$ROBLOX_API_KEY" || { echo "Missing ROBLOX_API_KEY repository secret" >&2; exit 1; }
-          test -n "$ROBLOX_PLACE_ID" || { echo "Missing ROBLOX_PLACE_ID repository secret" >&2; exit 1; }
-          [[ "$ROBLOX_PLACE_ID" =~ ^[0-9]+$ ]] || { echo "ROBLOX_PLACE_ID must contain only digits" >&2; exit 1; }
 
           request="{\"assetId\":$ROBLOX_PLACE_ID,\"assetType\":\"Place\",\"published\":true}"
-          curl --fail-with-body --silent --show-error --location --request PATCH \
+          curl --retry 3 --retry-all-errors --retry-delay 2 --fail-with-body --silent --show-error --location --request PATCH \
             "https://apis.roblox.com/assets/v1/assets/$ROBLOX_PLACE_ID" \
             --header "x-api-key: $ROBLOX_API_KEY" \
             --form-string "request=$request" \
@@ -67,12 +79,12 @@ jobs:
           cat publish-start.json
 
           operation_path="$(jq -r '.path // empty' publish-start.json)"
-          test -n "$operation_path" || { echo "Roblox did not return an operation path" >&2; exit 1; }
+          test -n "$operation_path" || { echo "Roblox did not return an operation path." >&2; exit 1; }
           operation_id="${operation_path##*/}"
           test -n "$operation_id"
 
           for attempt in $(seq 1 90); do
-            curl --fail-with-body --silent --show-error --location \
+            curl --retry 3 --retry-all-errors --retry-delay 2 --fail-with-body --silent --show-error --location \
               "https://apis.roblox.com/assets/v1/operations/$operation_id" \
               --header "x-api-key: $ROBLOX_API_KEY" \
               --output publish-status.json
@@ -83,7 +95,7 @@ jobs:
           done
 
           jq -e '.done == true' publish-status.json >/dev/null || {
-            echo "Roblox publish operation did not finish before the timeout" >&2
+            echo "Roblox publish operation did not finish before timeout." >&2
             cat publish-status.json
             exit 1
           }
@@ -92,16 +104,15 @@ jobs:
             exit 1
           fi
           jq -e '.response.isPublished == true' publish-status.json >/dev/null || {
-            echo "Roblox operation completed without publishing the place version" >&2
+            echo "Roblox operation ended without confirming isPublished=true." >&2
             cat publish-status.json
             exit 1
           }
 
           version="$(jq -r '.response.revisionId // "unknown"' publish-status.json)"
-          echo "revision_id=$version" >> "$GITHUB_OUTPUT"
           {
-            echo "## Violet District published"
+            echo "## Violet District place version published"
             echo "- Place ID: $ROBLOX_PLACE_ID"
             echo "- Roblox revision: $version"
-            echo "- Place version publication: confirmed"
+            echo "- Roblox confirmed isPublished=true"
           } >> "$GITHUB_STEP_SUMMARY"
