@@ -341,7 +341,7 @@ end
 local function runBrain(model, humanoid, root, folder)
     task.spawn(function()
         while model.Parent and humanoid.Health > 0 do
-            if model:GetAttribute("EmergencyBusy") or model:GetAttribute("EmergencyState") then
+            if model:GetAttribute("EmergencyBusy") or model:GetAttribute("EmergencyState") == "WAITING_FOR_HELP" then
                 task.wait(0.2)
                 continue
             end
