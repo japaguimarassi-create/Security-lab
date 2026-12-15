@@ -1,4 +1,3 @@
-local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 
@@ -16,6 +15,30 @@ local function alive(model)
     local humanoid = model and model:FindFirstChildOfClass("Humanoid")
     local root = model and model:FindFirstChild("HumanoidRootPart")
     return humanoid and root and humanoid.Health > 0
+end
+
+local function showStatus(model, message, color, duration)
+    local root = model and model:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+    local gui = Instance.new("BillboardGui")
+    gui.Name = "EmergencyStatus"
+    gui.Size = UDim2.fromOffset(190, 38)
+    gui.StudsOffset = Vector3.new(0, 4.2, 0)
+    gui.AlwaysOnTop = true
+    gui.Adornee = root
+    gui.Parent = root
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.fromScale(1, 1)
+    label.BackgroundColor3 = Color3.fromRGB(25, 29, 39)
+    label.BackgroundTransparency = 0.12
+    label.TextColor3 = color
+    label.Text = message
+    label.TextScaled = true
+    label.Font = Enum.Font.GothamBold
+    label.Parent = gui
+    task.delay(duration or 3, function()
+        if gui.Parent then gui:Destroy() end
+    end)
 end
 
 local function nearestRescuer(patient, folder)
@@ -158,12 +181,14 @@ local function runRescue(patient, folder)
 
     patient:SetAttribute("EmergencyState", "CALLING")
     patient:SetAttribute("EmergencyRequested", true)
+    patient:SetAttribute("Injured", true)
     rescuer:SetAttribute("EmergencyBusy", true)
     rescuer:SetAttribute("EmergencyTask", "CALL_AMBULANCE")
+    showStatus(rescuer, "CALLING AMBULANCE", Color3.fromRGB(255, 220, 110), 3.5)
 
     local townOrigin = Config.World.TownOrigin
     local pickupZ = math.clamp(patientRoot.Position.Z, townOrigin.Z - 160, townOrigin.Z + 160)
-    local safeSide = patientRoot.Position.X >= townOrigin.X and 10 or -10
+    local safeSide = patientRoot.Position.X >= townOrigin.X and 18 or -18
     local safePoint = Vector3.new(townOrigin.X + safeSide, patientRoot.Position.Y, pickupZ)
 
     moveNPC(rescuer, patientRoot.Position, 8)
@@ -185,6 +210,7 @@ local function runRescue(patient, folder)
 
     patient:SetAttribute("EmergencyState", "WAITING_FOR_AMBULANCE")
     rescuer:SetAttribute("EmergencyTask", "WAIT_FOR_AMBULANCE")
+    showStatus(rescuer, "AMBULANCE ON THE WAY", Color3.fromRGB(120, 220, 255), 4)
 
     local ambulance = makeAmbulance(folder.Parent, townOrigin.Z + ROAD_START_OFFSET)
     local stopZ = pickupZ
