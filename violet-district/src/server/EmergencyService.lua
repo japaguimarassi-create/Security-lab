@@ -76,7 +76,8 @@ local function nearestRescuer(patient, folder)
                 and candidate:GetAttribute("Archetype") == archetype
                 and not candidate:GetAttribute("EmergencyBusy")
                 and not candidate:GetAttribute("Injured")
-                and alive(candidate) then
+                and alive(candidate)
+                and getHumanoid(candidate).Health > INJURY_THRESHOLD then
                 local root = getRoot(candidate)
                 local distance = (root.Position - patientRoot.Position).Magnitude
                 if distance <= RESCUE_DISTANCE and (not bestDistance or distance < bestDistance) then
@@ -271,6 +272,7 @@ beginRescue = function(patient, folder)
     if humanoid.Health > INJURY_THRESHOLD then return end
 
     activePatients[patient] = true
+    patient:SetAttribute("Injured", true)
     local rescuer = nearestRescuer(patient, folder)
     if not rescuer then
         resetRescue(patient, nil, true)
