@@ -57,7 +57,7 @@
     ],
     "train_samples": 9840,
     "validation_samples": 2160,
-    "elapsed_seconds": 122.67,
+    "elapsed_seconds": 144.01,
     "samples": 12000,
     "teacher_regime_counts": {
       "PATROL": 2000,
@@ -82,7 +82,7 @@
         6
       ],
       "epochs": 100,
-      "elapsed_seconds": 0.6
+      "elapsed_seconds": 0.63
     },
     "Bandit": {
       "samples": 7481,
@@ -96,7 +96,7 @@
         6
       ],
       "epochs": 100,
-      "elapsed_seconds": 0.61
+      "elapsed_seconds": 0.64
     },
     "Police": {
       "samples": 9469,
@@ -111,8 +111,8 @@
         6
       ],
       "epochs": 100,
-      "elapsed_seconds": 0.72
+      "elapsed_seconds": 0.79
     }
   },
-  "total_elapsed_seconds": 124.87
+  "total_elapsed_seconds": 146.35
 }

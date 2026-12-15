@@ -51,7 +51,7 @@
         "validation_accuracy": 0.9323636363636364
       }
     ],
-    "elapsed_seconds": 73.69
+    "elapsed_seconds": 81.3
   },
   "tasks": [
     "pursuit",
