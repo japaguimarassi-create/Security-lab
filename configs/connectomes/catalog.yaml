@@ -1,0 +1,53 @@
+schema_version: 1
+policy:
+  containment: literal_recursive_volume
+  order: strictly_descending_scale
+  preserve_native_graphs: true
+  merge_native_synapses: false
+  cross_map_edges: explicit_separate_layer
+  unknown_measurements: null
+datasets:
+  - id: c_elegans_wormwiring
+    organism: Caenorhabditis elegans
+    coverage: whole nervous system; sex and developmental variants exist
+    source: https://wormwiring.org/
+    license: verify per release
+    status: public_reference
+  - id: drosophila_male_cns_v1
+    organism: Drosophila melanogaster
+    coverage: adult male central brain, optic lobes and ventral nerve cord
+    neurons: 166691
+    source: https://sites.research.google/gr/neural-mapping/datasets/
+    license: CC-BY-4.0
+    status: public_download
+  - id: drosophila_flywire_fafb
+    organism: Drosophila melanogaster
+    coverage: adult female brain
+    neurons: 139255
+    source: https://flywire.ai/
+    license: verify per release
+    status: public_reference
+  - id: drosophila_banc
+    organism: Drosophila melanogaster
+    coverage: adult female brain and ventral nerve cord
+    source: https://sites.research.google/gr/neural-mapping/datasets/
+    license: verify per release
+    status: public_reference
+  - id: zebrafish_fish1
+    organism: Danio rerio
+    coverage: larval whole-brain structural atlas; not a complete synaptic connectome
+    source: https://sites.research.google/gr/neural-mapping/datasets/
+    license: verify per release
+    status: partial_atlas
+  - id: mouse_microns
+    organism: Mus musculus
+    coverage: cortical volume; not whole brain
+    source: https://www.microns-explorer.org/
+    license: verify per release
+    status: partial_connectome
+  - id: octopus_vertical_lobe
+    organism: Octopus
+    coverage: partial vertical-lobe circuit
+    source: https://www.frontiersin.org/journals/neuroscience
+    license: verify per publication
+    status: partial_connectome
