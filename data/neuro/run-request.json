@@ -9,6 +9,10 @@
   "launch_grpo": false,
   "source_dataset": "CohereLabs/aya_dataset",
   "seed": 42,
-  "retry": 2,
-  "requested_at": "2026-12-16"
+  "retry": 3,
+  "requested_at": "2026-12-16",
+  "importers": [
+    "flywire-fafb-v783",
+    "celegans-headless-279"
+  ]
 }
