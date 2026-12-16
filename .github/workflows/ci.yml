@@ -1,7 +1,7 @@
 name: KLOD and GPU Mesh CI
 on:
   push:
-    branches: [main, development, 'training/**', 'gpu-mesh/**']
+    branches: [main, development, 'training/**', 'gpu-mesh/**', 'neuro/**']
   pull_request:
     branches: [main, gpu-mesh/core]
 concurrency:
