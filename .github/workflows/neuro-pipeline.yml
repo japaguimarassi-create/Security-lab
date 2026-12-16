@@ -45,7 +45,7 @@ jobs:
       - name: Build literal nested cube chain from imported graphs
         run: python scripts/build_neuro_nesting.py --require-imported
       - name: Prepare Aya 55-language and programming curriculum
-        run: python scripts/prepare_neuro_rl_data.py --min-per-language 8 --max-per-language 512
+        run: python scripts/prepare_neuro_rl_data.py --min-per-language 10 --max-per-language 512
       - name: Pretrain nested connectome encoder
         run: python scripts/pretrain_neuro_encoder.py --device cpu --epochs 8 --max-nodes 10000 --max-edges 100000
       - name: Upload prepared graphs, data and neural encoder
