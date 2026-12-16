@@ -20,6 +20,8 @@ dependencies = [
 model = ["torch>=2.6", "transformers>=4.56.2,<6", "accelerate>=1.11.0", "safetensors>=0.4", "peft>=0.17.0"]
 embeddings = ["sentence-transformers>=4.1,<6"]
 data = ["datasets>=4.7.0", "ftfy>=6.3"]
+connectomes = ["numpy>=1.26", "pyarrow>=18,<24"]
+neuro = ["numpy>=1.26", "torch>=2.6", "PyYAML>=6"]
 training = ["torch>=2.6", "transformers>=4.56.2,<6", "accelerate>=1.11.0", "datasets>=4.7.0", "peft>=0.17.0", "trl>=1.17.1,<2", "bitsandbytes>=0.45.2", "PyYAML>=6"]
 training-cpu = ["transformers>=4.56.2,<6", "accelerate>=1.11.0", "datasets>=4.7.0", "peft>=0.17.0", "trl>=1.17.1,<2", "PyYAML>=6"]
 worker = ["psutil>=6.1,<8", "torch>=2.6"]
