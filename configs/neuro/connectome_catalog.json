@@ -275,6 +275,21 @@
       "source_url": "https://flyconnectome.github.io/tools/index.html",
       "ingestion_ready": false,
       "notes": "Listed in the dataset catalog as restricted; excluded until lawful downloadable data and exact counts are confirmed."
+    },
+    {
+      "id": "celegans_neural_interactome_headless_279",
+      "species": "Caenorhabditis elegans",
+      "scope": "279-neuron headless neural network",
+      "neuron_count": 279,
+      "synapse_count": null,
+      "connection_count": null,
+      "gap_junction_count": null,
+      "completeness": "partial_headless_neural_network",
+      "version": "bdb94ca174980e46777f7b1936f539903c688719",
+      "license": "BSD-3-Clause",
+      "source_url": "https://github.com/shlizee/C-elegans-Neural-Interactome",
+      "ingestion_ready": true,
+      "notes": "Partial headless neural network from the Neural Interactome research model; not the complete 302-neuron hermaphrodite connectome. Putative inhibitory polarity is retained as a separate edge type and flagged as a source hypothesis."
     }
   ]
 }
