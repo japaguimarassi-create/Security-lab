@@ -1,0 +1,110 @@
+name: KLOD nested connectome training pipeline
+
+on:
+  push:
+    branches:
+      - neuro/nested-connectome-55-language-rl
+    paths:
+      - data/neuro/run-request.json
+  workflow_dispatch:
+    inputs:
+      run_grpo:
+        description: "Run joint 55-language GRPO on a self-hosted NVIDIA GPU runner"
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: klod-neuro-pipeline-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare-and-pretrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU PyTorch
+        run: python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.6.0+cpu"
+      - name: Install data and connectome dependencies
+        run: python -m pip install --no-cache-dir -e ".[connectomes,data,neuro,test]"
+      - name: Validate code and tests
+        run: |
+          python -m compileall -q src scripts
+          pytest -q
+      - name: Import FlyWire FAFB v783 connectome
+        run: python scripts/import_connectomes.py --dataset flywire-fafb-v783
+      - name: Build literal nested cube chain from imported graphs
+        run: python scripts/build_neuro_nesting.py --require-imported
+      - name: Prepare Aya 55-language and programming curriculum
+        run: python scripts/prepare_neuro_rl_data.py --min-per-language 8 --max-per-language 512
+      - name: Pretrain nested connectome encoder
+        run: python scripts/pretrain_neuro_encoder.py --device cpu --epochs 8 --max-nodes 10000 --max-edges 100000
+      - name: Upload prepared graphs, data and neural encoder
+        uses: actions/upload-artifact@v4
+        with:
+          name: klod-neuro-training-inputs
+          path: |
+            data/neuro/graphs/
+            data/neuro/nested_maps.json
+            data/neuro_rl/
+            outputs/neuro_pretrain/neuro_encoder.pt
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 14
+      - name: Pipeline summary
+        run: |
+          echo "## KLOD nested connectome preparation" >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          coverage = json.loads(Path("data/neuro_rl/coverage.json").read_text())
+          nesting = json.loads(Path("data/neuro/nested_maps.json").read_text())
+          print(f"- Imported connectome maps: {nesting['nested_map_count']}")
+          print(f"- Natural languages covered: {coverage['natural_languages_covered']}/55")
+          print(f"- Programming language tasks: {coverage['programming_examples']}")
+          print("- GRPO is not run on the CPU-only preparation worker.")
+          PY
+
+  joint-grpo:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_grpo
+    needs: prepare-and-pretrain
+    runs-on: [self-hosted, linux, x64, gpu]
+    timeout-minutes: 720
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          name: klod-neuro-training-inputs
+          path: .
+      - name: Check NVIDIA GPU
+        run: nvidia-smi
+      - name: Install GPU training dependencies
+        run: python -m pip install --no-cache-dir -e ".[training,connectomes,data,neuro]"
+      - name: Confirm full curriculum coverage and graph checkpoint
+        run: |
+          test -s outputs/neuro_pretrain/neuro_encoder.pt
+          test -s data/neuro/graphs/flywire_fafb_female_v783/graph.npz
+          test -s data/neuro_rl/train.jsonl
+          python scripts/train_neuro_rl.py --config configs/neuro/rl_training.yaml
+      - name: Upload trained KLOD neural adapters
+        uses: actions/upload-artifact@v4
+        with:
+          name: klod-neuro-grpo-checkpoint
+          path: outputs/klod-neuro-grpo/
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 30
