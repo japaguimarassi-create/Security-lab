@@ -1,15 +1,18 @@
 from __future__ import annotations
 
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 
 import torch
 from torch import nn
+from transformers import PreTrainedModel
 
 from .model import NestedConnectomeEncoder
 
 
-class NeuroConditionedCausalLM(nn.Module):
+class NeuroConditionedCausalLM(PreTrainedModel):
+    base_model_prefix = "language_model"
     def __init__(
         self,
         base_model: nn.Module,
@@ -17,10 +20,10 @@ class NeuroConditionedCausalLM(nn.Module):
         graphs: dict[str, dict[str, Any]],
         default_preset: str = "executive_cortex",
     ):
-        super().__init__()
+        super().__init__(base_model.config)
         if set(neuro_encoder.map_ids) != set(graphs):
             raise ValueError("The neural encoder map IDs must match the loaded graph collection.")
-        self.base_model = base_model
+        self.language_model = base_model
         self.neuro_encoder = neuro_encoder
         self.graphs = graphs
         self.default_preset = default_preset
@@ -36,47 +39,44 @@ class NeuroConditionedCausalLM(nn.Module):
         self._graph_cache: dict[str, dict[str, dict[str, torch.Tensor]]] = {}
 
     @property
-    def config(self):
-        return self.base_model.config
-
-    @property
-    def generation_config(self):
-        return self.base_model.generation_config
-
-    @property
     def device(self):
-        return self.base_model.get_input_embeddings().weight.device
+        return self.language_model.get_input_embeddings().weight.device
 
     @property
     def dtype(self):
-        return self.base_model.get_input_embeddings().weight.dtype
+        return self.language_model.get_input_embeddings().weight.dtype
 
     @property
     def is_parallelizable(self):
-        return getattr(self.base_model, "is_parallelizable", False)
+        return getattr(self.language_model, "is_parallelizable", False)
 
     def can_generate(self) -> bool:
         return True
 
+    def disable_adapter(self):
+        if hasattr(self.language_model, "disable_adapter"):
+            return self.language_model.disable_adapter()
+        return nullcontext()
+
     def get_input_embeddings(self):
-        return self.base_model.get_input_embeddings()
+        return self.language_model.get_input_embeddings()
 
     def get_output_embeddings(self):
-        return self.base_model.get_output_embeddings()
+        return self.language_model.get_output_embeddings()
 
     def gradient_checkpointing_enable(self, *args, **kwargs):
-        if hasattr(self.base_model, "gradient_checkpointing_enable"):
-            return self.base_model.gradient_checkpointing_enable(*args, **kwargs)
+        if hasattr(self.language_model, "gradient_checkpointing_enable"):
+            return self.language_model.gradient_checkpointing_enable(*args, **kwargs)
         return None
 
     def gradient_checkpointing_disable(self):
-        if hasattr(self.base_model, "gradient_checkpointing_disable"):
-            return self.base_model.gradient_checkpointing_disable()
+        if hasattr(self.language_model, "gradient_checkpointing_disable"):
+            return self.language_model.gradient_checkpointing_disable()
         return None
 
     def enable_input_require_grads(self):
-        if hasattr(self.base_model, "enable_input_require_grads"):
-            return self.base_model.enable_input_require_grads()
+        if hasattr(self.language_model, "enable_input_require_grads"):
+            return self.language_model.enable_input_require_grads()
         return None
 
     def _device_graphs(self, device: torch.device) -> dict[str, dict[str, torch.Tensor]]:
@@ -145,7 +145,7 @@ class NeuroConditionedCausalLM(nn.Module):
 
         kwargs.pop("position_ids", None)
         kwargs.pop("cache_position", None)
-        output = self.base_model(
+        output = self.language_model(
             inputs_embeds=conditioned,
             attention_mask=conditioned_mask,
             labels=labels,
@@ -186,7 +186,7 @@ class NeuroConditionedCausalLM(nn.Module):
         extended_ids = torch.cat([prefix_ids, input_ids], dim=1)
         kwargs.pop("position_ids", None)
         kwargs.pop("cache_position", None)
-        generated = self.base_model.generate(
+        generated = self.language_model.generate(
             input_ids=extended_ids,
             inputs_embeds=inputs_embeds,
             attention_mask=extended_mask,
@@ -198,7 +198,7 @@ class NeuroConditionedCausalLM(nn.Module):
         destination = Path(directory)
         destination.mkdir(parents=True, exist_ok=True)
         language_path = destination / "language_adapter"
-        self.base_model.save_pretrained(language_path, **kwargs)
+        self.language_model.save_pretrained(language_path, **kwargs)
         torch.save(
             {
                 "format_version": 1,
