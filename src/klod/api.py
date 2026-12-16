@@ -21,6 +21,7 @@ from klod.memory import MemoryStore
 from klod.planner import build_planner_messages, parse_action_plan
 from klod.specialists import get_specialist, list_specialists, route_message
 from klod.mesh import api as mesh_api
+from klod.neuro.presets import BRAIN_PRESETS
 
 logger = logging.getLogger("klod.api")
 APP_NAME = os.getenv("KLOD_APP_NAME", "Klod")
@@ -124,6 +125,7 @@ class ChatRequest(BaseModel):
     knowledge_limit: int = Field(default=4, ge=1, le=8)
     specialist: str | None = Field(default=None, min_length=1, max_length=40)
     auto_route: bool = True
+    neural_preset: str | None = Field(default=None, min_length=1, max_length=64)
 
 
 class RoutingRequest(BaseModel):
@@ -216,7 +218,7 @@ def _augment_context(messages: list[dict], memory_namespace: str | None,
 
 def _completion_payload(answer: str, prompt_count: int, completion_count: int,
                         sources: list[dict], specialist: str,
-                        routing: dict) -> dict:
+                        routing: dict, neural_preset: str | None = None) -> dict:
     return {
         "id": "chatcmpl-" + uuid.uuid4().hex, "object": "chat.completion",
         "model": MODEL_ID,
@@ -229,6 +231,7 @@ def _completion_payload(answer: str, prompt_count: int, completion_count: int,
                     for d in sources],
         "specialist": specialist,
         "routing": routing,
+        "neural_preset": neural_preset,
     }
 
 
@@ -239,6 +242,11 @@ async def _run_chat(request: ChatRequest, specialist_name: str | None = None):
     if messages[-1]["role"] != "user":
         raise HTTPException(status_code=422, detail="Last message must be from user")
     query = messages[-1]["content"]
+    if request.neural_preset is not None:
+        if not getattr(engine, "neuro_enabled", False):
+            raise HTTPException(status_code=503, detail="No trained connectome adapter is loaded")
+        if request.neural_preset not in BRAIN_PRESETS:
+            raise HTTPException(status_code=422, detail="Unknown neural preset")
 
     requested_specialist = specialist_name or request.specialist
     if requested_specialist:
@@ -270,14 +278,19 @@ async def _run_chat(request: ChatRequest, specialist_name: str | None = None):
         query, request.knowledge_limit, query_vector)
     started = time.perf_counter()
     try:
-        answer, prompt_count, completion_count = await run_in_threadpool(
-            engine.generate, messages, request.max_tokens, request.temperature, request.top_p)
+        if request.neural_preset is None:
+            answer, prompt_count, completion_count = await run_in_threadpool(
+                engine.generate, messages, request.max_tokens, request.temperature, request.top_p)
+        else:
+            answer, prompt_count, completion_count = await run_in_threadpool(
+                engine.generate, messages, request.max_tokens, request.temperature,
+                request.top_p, request.neural_preset)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail="Inference engine is unavailable") from exc
     result = _completion_payload(answer, prompt_count, completion_count, sources,
-                                 selected.name, routing)
+                                 selected.name, routing, request.neural_preset)
     result["elapsed_seconds"] = round(time.perf_counter() - started, 3)
     return result
 
@@ -303,6 +316,16 @@ async def load_model():
         except Exception as exc:
             raise HTTPException(status_code=503, detail=f"Model loading failed: {type(exc).__name__}") from exc
     return {"loaded": engine.loaded, "model": MODEL_ID}
+
+
+@app.get("/v1/neuro/presets", dependencies=[Depends(require_key)])
+def neuro_presets():
+    return {
+        "enabled": getattr(engine, "neuro_enabled", False),
+        "default_preset": getattr(engine, "neuro_default_preset", "executive_cortex"),
+        "map_ids": getattr(engine, "neuro_map_ids", []),
+        "presets": BRAIN_PRESETS,
+    }
 
 
 @app.get("/v1/specialists", dependencies=[Depends(require_key)])
