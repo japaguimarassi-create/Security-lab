@@ -55,7 +55,7 @@ def build_dataset(
             continue
         prompt = str(row.get("inputs", "")).strip()
         reference = str(row.get("targets", "")).strip()
-        if not prompt or not reference:
+        if not prompt or not reference or len(prompt) > 12000 or len(reference) > 16000:
             continue
         rows_by_language[code].append({
             "prompt": prompt,
@@ -131,7 +131,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset-id", default="CohereLabs/aya_dataset")
     parser.add_argument("--output-dir", type=Path, default=Path("data/neuro_rl"))
-    parser.add_argument("--min-per-language", type=int, default=8)
+    parser.add_argument("--min-per-language", type=int, default=10)
     parser.add_argument("--max-per-language", type=int, default=512)
     parser.add_argument("--validation-fraction", type=float, default=0.1)
     parser.add_argument("--seed", type=int, default=42)
