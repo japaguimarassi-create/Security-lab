@@ -28,3 +28,36 @@ def test_equal_sized_maps_are_still_strictly_nested_deterministically():
 def test_unknown_synapse_count_is_not_fabricated():
     item = make_map("unknown", 100, None)
     assert item.scale_units == 100
+
+
+def test_connection_pairs_are_a_labelled_fallback_for_missing_synapse_counts():
+    item = ConnectomeMap(
+        id="proxy",
+        species="test",
+        scope="test",
+        neuron_count=100,
+        synapse_count=None,
+        completeness="partial",
+        source_url="https://example.org",
+        version="test",
+        license="test",
+        connection_count=200,
+    )
+    assert item.scale_units == 300
+    assert item.scale_basis == "neurons+connection_pairs_proxy+gap_junctions"
+
+
+def test_gap_junctions_are_counted_separately_from_chemical_synapses():
+    item = ConnectomeMap(
+        id="electrical",
+        species="test",
+        scope="test",
+        neuron_count=100,
+        synapse_count=200,
+        completeness="partial",
+        source_url="https://example.org",
+        version="test",
+        license="test",
+        gap_junction_count=30,
+    )
+    assert item.scale_units == 330
