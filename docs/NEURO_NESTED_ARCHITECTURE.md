@@ -69,7 +69,7 @@ This trains the graph encoder, not the language model. The resulting \`outputs/n
 
 ## 55 natural languages and programming
 
-The language curriculum selects 55 language codes available in Cohere Labs' Aya Dataset. Aya contains human-annotated instruction/response pairs under Apache-2.0. The preparation script streams the public training split, keeps only input/target/language fields, omits annotator IDs and demographics, and requires a minimum of 10 examples per selected language.
+The language curriculum selects 55 language codes available in Cohere Labs' Aya Dataset. Aya contains human-annotated instruction/response pairs under Apache-2.0. The preparation script streams the public training split, keeps only input/target/language fields, omits annotator IDs and demographics, and requires a minimum of 12 examples per selected language.
 
 It also adds curated starter programming tasks for 16 languages: Python, JavaScript, TypeScript, Java, C, C++, C#, Go, Rust, Kotlin, Swift, Ruby, PHP, SQL, Bash and Lua. These are starter tasks, not a large coding corpus.
 
