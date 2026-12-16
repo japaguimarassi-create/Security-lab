@@ -20,6 +20,8 @@ The importer verifies the Zenodo MD5 checksums before processing. It retains the
 
 The Zenodo/VFB static-data guide states CC-BY-4.0. Preserve attribution and recheck the dataset and consortium terms before redistribution or commercial use. The 9.5 GB per-synapse table and the image/segmentation volumes are not needed by this initial adapter and are not downloaded.
 
+The second adapter imports the 279-neuron C. elegans Neural Interactome headless network from a pinned public research repository. It preserves 279 stable neuron labels, chemical directed edges, electrical gap-junction edges, and the source's putative inhibitory-neuron mask as a separately typed edge class. This is a partial headless network, not the complete 302-neuron hermaphrodite nervous system. The source's inhibitory classification is explicitly described as a hypothesis and remains labelled putative.
+
 The remaining animal and insect records are catalogued but do not yet have working import adapters in this branch. In particular, regional maps must not be described as whole brains. Restricted and pending records are excluded from import and training.
 
 Sources:
@@ -34,6 +36,7 @@ Install the import dependencies:
 \`\`\`bash
 pip install -e ".[connectomes,neuro]"
 python scripts/import_connectomes.py --dataset flywire-fafb-v783
+python scripts/import_celegans.py --dataset celegans-headless-279
 python scripts/build_neuro_nesting.py --require-imported
 \`\`\`
 
@@ -48,7 +51,7 @@ To import another species, add a dataset-specific adapter which emits the same a
 
 ## Nested neural encoder and presets
 
-\`src/klod/neuro/model.py\` is a sparse graph encoder with separate message projections for chemical and electrical edges. It processes the innermost map first, passes its pooled state to the enclosing map, and continues outward. A preset-conditioned attention layer combines the map summaries.
+\`src/klod/neuro/model.py\` is a sparse graph encoder with separate message projections for chemical, electrical and source-annotated putative inhibitory chemical edges. It processes the innermost map first, passes its pooled state to the enclosing map, and continues outward. A preset-conditioned attention layer combines the map summaries.
 
 The available presets are computational operating profiles inspired by neural systems, not literal reconstructions of human cognition: executive/association, sensory, hippocampal-style memory, cerebellar prediction, basal-ganglia selection, brainstem fast paths, limbic valuation, motor sequencing, insect mushroom-body association, insect central-complex orientation and distributed cephalopod control.
 
