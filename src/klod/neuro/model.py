@@ -12,7 +12,8 @@ class ConnectomeMapEncoder(nn.Module):
         super().__init__()
         self.input_projection = nn.Linear(input_dim, hidden_dim)
         self.child_projection = nn.Linear(hidden_dim, hidden_dim, bias=False)
-        self.message_projection = nn.Linear(hidden_dim, hidden_dim, bias=False)
+        self.chemical_message_projection = nn.Linear(hidden_dim, hidden_dim, bias=False)
+        self.electrical_message_projection = nn.Linear(hidden_dim, hidden_dim, bias=False)
         self.update = nn.GRUCell(hidden_dim, hidden_dim)
         self.normalization = nn.LayerNorm(hidden_dim)
         self.pool_score = nn.Linear(hidden_dim, 1)
@@ -22,6 +23,7 @@ class ConnectomeMapEncoder(nn.Module):
         node_features: torch.Tensor,
         edge_index: torch.Tensor,
         edge_weight: torch.Tensor | None = None,
+        edge_type: torch.Tensor | None = None,
         child_context: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         if node_features.ndim != 2 or node_features.shape[0] == 0:
@@ -36,7 +38,8 @@ class ConnectomeMapEncoder(nn.Module):
             hidden = hidden + self.child_projection(child_context).unsqueeze(0)
 
         if edge_index.shape[1]:
-            source, target = edge_index[0], edge_index[1]
+            edges = edge_index.to(device=hidden.device)
+            source, target = edges[0], edges[1]
             if torch.any(source < 0) or torch.any(target < 0):
                 raise ValueError("Edge indices cannot be negative.")
             if torch.any(source >= hidden.shape[0]) or torch.any(target >= hidden.shape[0]):
@@ -49,14 +52,31 @@ class ConnectomeMapEncoder(nn.Module):
                     raise ValueError("edge_weight must contain one value per edge.")
                 weights = edge_weight.to(device=hidden.device, dtype=hidden.dtype).unsqueeze(-1)
 
-            messages = self.message_projection(hidden.index_select(0, source)) * weights
+            if edge_type is None:
+                types = torch.zeros(edge_index.shape[1], dtype=torch.long, device=hidden.device)
+            else:
+                if edge_type.ndim != 1 or edge_type.shape[0] != edge_index.shape[1]:
+                    raise ValueError("edge_type must contain one type ID per edge.")
+                types = edge_type.to(device=hidden.device, dtype=torch.long)
+                if torch.any((types != 0) & (types != 1)):
+                    raise ValueError("edge_type IDs must be 0 (chemical) or 1 (electrical).")
+
             aggregated = torch.zeros_like(hidden)
-            aggregated.index_add_(0, target, messages)
-
             degree = hidden.new_zeros((hidden.shape[0], 1))
-            degree.index_add_(0, target, weights.abs())
-            aggregated = aggregated / degree.clamp_min(1.0)
+            for edge_kind, projection in (
+                (0, self.chemical_message_projection),
+                (1, self.electrical_message_projection),
+            ):
+                mask = types == edge_kind
+                if torch.any(mask):
+                    src = source[mask]
+                    dst = target[mask]
+                    edge_weights = weights[mask]
+                    messages = projection(hidden.index_select(0, src)) * edge_weights
+                    aggregated.index_add_(0, dst, messages)
+                    degree.index_add_(0, dst, edge_weights.abs())
 
+            aggregated = aggregated / degree.clamp_min(1.0)
             hidden = self.update(aggregated, hidden)
 
         hidden = self.normalization(hidden)
@@ -130,6 +150,7 @@ class NestedConnectomeEncoder(nn.Module):
                 node_features=graph["node_features"],
                 edge_index=graph["edge_index"],
                 edge_weight=graph.get("edge_weight"),
+                edge_type=graph.get("edge_type"),
                 child_context=child_context,
             )
             contexts[index] = pooled
