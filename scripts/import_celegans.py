@@ -166,6 +166,7 @@ def import_celegans(cache_dir: Path, output_root: Path) -> dict:
         "chemical_weight_sum": float(chemical_weights.sum()),
         "electrical_weight_sum": float(electrical_weights.sum()),
         "chemical_synapse_count": int(round(float(chemical_weights.sum()))),
+        "synapse_count": int(round(float(chemical_weights.sum()))),
         "gap_junction_count": int(round(float(electrical_weights.sum()))),
         "node_labels": names,
         "node_feature_dim": int(features.shape[1]),
