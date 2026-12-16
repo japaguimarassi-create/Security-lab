@@ -14,6 +14,7 @@ class ConnectomeMapEncoder(nn.Module):
         self.child_projection = nn.Linear(hidden_dim, hidden_dim, bias=False)
         self.chemical_message_projection = nn.Linear(hidden_dim, hidden_dim, bias=False)
         self.electrical_message_projection = nn.Linear(hidden_dim, hidden_dim, bias=False)
+        self.inhibitory_chemical_message_projection = nn.Linear(hidden_dim, hidden_dim, bias=False)
         self.update = nn.GRUCell(hidden_dim, hidden_dim)
         self.normalization = nn.LayerNorm(hidden_dim)
         self.pool_score = nn.Linear(hidden_dim, 1)
@@ -58,14 +59,15 @@ class ConnectomeMapEncoder(nn.Module):
                 if edge_type.ndim != 1 or edge_type.shape[0] != edge_index.shape[1]:
                     raise ValueError("edge_type must contain one type ID per edge.")
                 types = edge_type.to(device=hidden.device, dtype=torch.long)
-                if torch.any((types != 0) & (types != 1)):
-                    raise ValueError("edge_type IDs must be 0 (chemical) or 1 (electrical).")
+                if torch.any((types < 0) | (types > 2)):
+                    raise ValueError("edge_type IDs must be 0 (chemical), 1 (electrical) or 2 (putative inhibitory chemical).")
 
             aggregated = torch.zeros_like(hidden)
             degree = hidden.new_zeros((hidden.shape[0], 1))
             for edge_kind, projection in (
                 (0, self.chemical_message_projection),
                 (1, self.electrical_message_projection),
+                (2, self.inhibitory_chemical_message_projection),
             ):
                 mask = types == edge_kind
                 if torch.any(mask):
