@@ -315,5 +315,5 @@
     "validation_fraction": 0.1,
     "seed": 42
   },
-  "coverage_rule": "The training run is blocked unless all 55 ISO-639-3 language codes have at least 8 examples and each programming language has at least one curated verified task."
+  "coverage_rule": "The source stream must provide at least 12 examples per selected natural-language code before the validation split. The resulting training partition must retain at least 10 examples for each of the 55 languages, and each of the 16 programming languages must have at least one curated seed task."
 }
