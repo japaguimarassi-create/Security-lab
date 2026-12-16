@@ -1,0 +1,90 @@
+{
+  "catalog_version": "0.1.0",
+  "scale_metric": "neuron_count + synapse_count",
+  "records": [
+    {
+      "id": "microns_mouse_visual_cortex",
+      "species": "Mus musculus",
+      "scope": "approximately one cubic millimetre of visual cortex",
+      "neuron_count": 200000,
+      "synapse_count": 523000000,
+      "completeness": "partial_region",
+      "version": "MICrONS 2025 release",
+      "license": "verify_at_source",
+      "source_url": "https://www.microns-explorer.org/",
+      "notes": "Large partial cortical volume; anatomical and functional measurements are co-registered. Not a whole mouse brain."
+    },
+    {
+      "id": "flywire_fafb_female_v783",
+      "species": "Drosophila melanogaster",
+      "scope": "adult female whole brain including optic lobes",
+      "neuron_count": 139255,
+      "synapse_count": 130000000,
+      "completeness": "whole_brain_connectome",
+      "version": "FlyWire FAFB v783",
+      "license": "CC-BY-4.0",
+      "source_url": "https://dill.inf.ed.ac.uk/docs/data/download-connectomes/",
+      "notes": "Bulk release includes approximately 130 million synapse records and approximately 3.7 million proofread neuron-to-neuron connections; counts depend on table and release."
+    },
+    {
+      "id": "zebrafish_fish1_larva",
+      "species": "Danio rerio",
+      "scope": "7-day larval brain and anterior spinal cord",
+      "neuron_count": 40000,
+      "synapse_count": 30000000,
+      "completeness": "partial_region",
+      "version": "Fish1 atlas",
+      "license": "verify_at_source",
+      "source_url": "https://sites.research.google/gr/neural-mapping/datasets/",
+      "notes": "About 180,000 segmented soma and 40,000 molecularly annotated neurons; not a comprehensive whole-brain connectome."
+    },
+    {
+      "id": "male_fly_cns_v1",
+      "species": "Drosophila melanogaster",
+      "scope": "adult male central brain, optic lobes and ventral nerve cord",
+      "neuron_count": 166000,
+      "synapse_count": null,
+      "completeness": "whole_cns_connectome",
+      "version": "male-cns:v1.0, 2026-06-08",
+      "license": "CC-BY-4.0",
+      "source_url": "https://virtualflybrain.org/docs/data/download-connectomes/",
+      "notes": "Published as more than 166,000 neurons. Synapse count is left unknown in this catalog; scale is therefore a lower-bound estimate until exact table counts are imported."
+    },
+    {
+      "id": "c_elegans_hermaphrodite",
+      "species": "Caenorhabditis elegans",
+      "scope": "hermaphrodite nervous system",
+      "neuron_count": 302,
+      "synapse_count": 7000,
+      "completeness": "whole_nervous_system_connectome",
+      "version": "White et al. 1986 / curated digital release",
+      "license": "verify_at_source",
+      "source_url": "https://openconnectomeproject.org/celegans",
+      "notes": "Includes chemical synapses and electrical gap junctions; the exact synapse total depends on reconstruction and counting convention."
+    },
+    {
+      "id": "c_elegans_male_mating_circuit",
+      "species": "Caenorhabditis elegans",
+      "scope": "male posterior mating circuit",
+      "neuron_count": 144,
+      "synapse_count": null,
+      "completeness": "partial_circuit",
+      "version": "Open Connectome Project male posterior dataset",
+      "license": "verify_at_source",
+      "source_url": "https://openconnectomeproject.org/celegans",
+      "notes": "A partial circuit, not the complete male nervous system."
+    },
+    {
+      "id": "drosophila_banc",
+      "species": "Drosophila melanogaster",
+      "scope": "brain and nerve cord connectome",
+      "neuron_count": null,
+      "synapse_count": null,
+      "completeness": "published_connectome_metadata_pending",
+      "version": "BANC release",
+      "license": "verify_at_source",
+      "source_url": "https://codex.flywire.ai/faq?dataset=banc",
+      "notes": "Catalog entry reserved for ingestion after the official release metadata and exact counts are imported."
+    }
+  ]
+}

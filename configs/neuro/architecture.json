@@ -1,0 +1,40 @@
+{
+  "name": "KLOD Nested Connectome Architecture",
+  "version": "0.1.0",
+  "geometry": "concentric_axis_aligned_cubes",
+  "topology": "single_recursive_containment_chain",
+  "ordering": {
+    "outermost": "largest connectome map",
+    "innermost": "smallest connectome map",
+    "size_metric": "neuron_count_plus_synapse_count",
+    "tie_break": "stable_connectome_id",
+    "strict_containment": true
+  },
+  "preservation": {
+    "keep_each_connectome_as_an_independent_graph": true,
+    "never_flatten_graphs_during_nesting": true,
+    "never_invent_missing_neurons_or_synapses": true,
+    "retain_species_version_scope_license_and_provenance": true,
+    "unknown_counts_remain_null": true
+  },
+  "neural_presets": [
+    "executive_cortex",
+    "sensory_cortex",
+    "hippocampal_memory",
+    "cerebellar_predictor",
+    "basal_ganglia_selector",
+    "brainstem_reflex",
+    "limbic_value",
+    "motor_sequence",
+    "insect_mushroom_body",
+    "insect_central_complex",
+    "cephalopod_distributed_control"
+  ],
+  "training": {
+    "method": "GRPO",
+    "curriculum": "55_natural_languages_plus_programming",
+    "reward_policy": "verifiable_tasks_only",
+    "code_execution": "disabled_by_default; use a separately provisioned isolated grader",
+    "connectome_weights": "initialize from imported edge metadata, then learn bounded trainable weights"
+  }
+}

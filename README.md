@@ -169,3 +169,8 @@ The canonical general-relativity corpus in `src/klod/mesh/relativity.py` is a ma
 ## Vercel + Neon website deployment
 
 The GPU Mesh dashboard can run on Vercel's free personal Hobby plan with a Neon Free PostgreSQL database. The deployment uses the lightweight FastAPI entrypoint in `index.py` and static files in `public/`; it does not load Qwen or run a persistent worker process. See [docs/DEPLOY_VERCEL_NEON.md](docs/DEPLOY_VERCEL_NEON.md) for setup, secrets and verification.
+
+
+## Nested Connectome Architecture
+
+The `neuro/nested-connectome-55-language-rl` branch adds a recursive cube-within-cube connectome layout, a versioned public dataset catalog, brain-inspired computational presets, a 55-language curriculum and a GRPO training entrypoint. Start with `docs/NEURO_NESTED_ARCHITECTURE.md`. The starter catalog contains metadata only; raw connectomes must be downloaded from their canonical sources and training data must be reviewed before training. No trained checkpoint is claimed by this branch.
