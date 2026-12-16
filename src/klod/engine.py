@@ -14,6 +14,8 @@ class InferenceEngine:
         self._lock = threading.RLock()
         self._loading = False
         self._load_error: str | None = None
+        self.neuro_map_ids: list[str] = []
+        self.neuro_default_preset = "executive_cortex"
 
     @property
     def loaded(self) -> bool:
@@ -27,8 +29,15 @@ class InferenceEngine:
             "model_id": self.model_id,
             "adapter_loaded": bool(self.adapter_path and self.loaded),
             "adapter_path": self.adapter_path,
-            "error": self._load_error
+            "error": self._load_error,
+            "neuro_enabled": self.neuro_enabled,
+            "neuro_map_ids": list(self.neuro_map_ids),
+            "neuro_default_preset": self.neuro_default_preset,
         }
+
+    @property
+    def neuro_enabled(self) -> bool:
+        return bool(self.model is not None and hasattr(self.model, "neuro_encoder"))
 
     def load(self) -> None:
         if self.loaded:
@@ -55,6 +64,43 @@ class InferenceEngine:
                         raise FileNotFoundError(f"KLOD_ADAPTER_PATH does not exist: {adapter}")
                     from peft import PeftModel
                     model = PeftModel.from_pretrained(model, str(adapter), is_trainable=False)
+
+                neuro_checkpoint_path = os.getenv("KLOD_NEURO_CHECKPOINT")
+                if neuro_checkpoint_path:
+                    graph_root = Path(os.getenv("KLOD_NEURO_GRAPHS_DIR", "./data/neuro/graphs"))
+                    checkpoint_path = Path(neuro_checkpoint_path)
+                    if not checkpoint_path.is_file():
+                        raise FileNotFoundError(f"KLOD_NEURO_CHECKPOINT does not exist: {checkpoint_path}")
+                    from klod.neuro.bridge import NeuroConditionedCausalLM
+                    from klod.neuro.graph_data import load_graph_collection
+                    from klod.neuro.model import NestedConnectomeEncoder
+                    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+                    map_ids = list(checkpoint["map_ids"])
+                    graphs = load_graph_collection(
+                        map_ids,
+                        graph_root,
+                        max_nodes_per_map=int(os.getenv("KLOD_NEURO_MAX_NODES", "10000")),
+                        max_edges_per_map=int(os.getenv("KLOD_NEURO_MAX_EDGES", "100000")),
+                        seed=42,
+                        device="cpu",
+                    )
+                    neuro_encoder = NestedConnectomeEncoder(
+                        map_ids=map_ids,
+                        input_dim=int(checkpoint["input_dim"]),
+                        hidden_dim=int(checkpoint["hidden_dim"]),
+                        preset_names=list(checkpoint["preset_names"]),
+                    )
+                    neuro_encoder.load_state_dict(checkpoint["neuro_encoder"])
+                    conditioned_model = NeuroConditionedCausalLM(
+                        base_model=model,
+                        neuro_encoder=neuro_encoder,
+                        graphs=graphs,
+                        default_preset=os.getenv("KLOD_NEURO_PRESET", checkpoint.get("default_preset", "executive_cortex")),
+                    )
+                    conditioned_model.neuro_to_embedding.load_state_dict(checkpoint["neuro_to_embedding"])
+                    model = conditioned_model
+                    self.neuro_map_ids = map_ids
+                    self.neuro_default_preset = conditioned_model.default_preset
                 model.eval()
                 self.tokenizer = tokenizer
                 self.model = model
@@ -67,7 +113,8 @@ class InferenceEngine:
                 self._loading = False
 
     def generate(self, messages: list[dict], max_tokens: int = 256,
-                 temperature: float = 0.7, top_p: float = 0.9) -> tuple[str, int, int]:
+                 temperature: float = 0.7, top_p: float = 0.9,
+                 neural_preset: str | None = None) -> tuple[str, int, int]:
         if not self.loaded:
             raise RuntimeError("Model is not loaded")
         if not messages:
@@ -108,7 +155,16 @@ class InferenceEngine:
             if temperature > 0:
                 params.update(temperature=temperature, top_p=top_p)
             with torch.inference_mode():
-                output = self.model.generate(**encoded, **params)
+                if self.neuro_enabled:
+                    output = self.model.generate(
+                        **encoded,
+                        neural_preset=neural_preset or self.neuro_default_preset,
+                        **params,
+                    )
+                else:
+                    if neural_preset is not None:
+                        raise ValueError("A neural preset was requested, but no trained neuro checkpoint is loaded.")
+                    output = self.model.generate(**encoded, **params)
             new_tokens = output[0][input_count:]
             answer = self.tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
             return answer, input_count, int(new_tokens.numel())
