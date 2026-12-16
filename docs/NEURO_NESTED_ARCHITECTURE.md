@@ -4,7 +4,7 @@
 
 This is a literal containment hierarchy. Each connectome remains an independent neural graph and is represented by a cube. The largest eligible map is the outer cube; the next smaller map is placed inside it; this repeats until the smallest map is the innermost cube. Maps are not aligned by biological role, species, anatomy or similarity.
 
-The initial size metric is the number of recorded neurons plus recorded synapses. This creates a reproducible ordering from published metadata. If synapse counts are missing, the metric is a lower bound and is marked as such; missing values are never guessed. Equal-sized maps use a stable ID ordering and a small geometric inset to preserve strict containment.
+The initial size metric is recorded neurons plus chemical synapses and gap junctions. When synapse counts are unavailable, recorded neuron-to-neuron connection pairs are used as an explicitly labelled proxy. This creates a reproducible ordering from published metadata. If synapse counts are missing, the metric is a lower bound and is marked as such; missing values are never guessed. Equal-sized maps use a stable ID ordering and a small geometric inset to preserve strict containment.
 
 The cube is a spatial container, not a claim that a connectome is literally cubic. Its internal graph, neuron IDs, synapse types, coordinates, annotations, source version and license remain untouched. The hierarchy does not merge edges between species. Cross-map communication occurs only through the learned child-context interface.
 
@@ -14,22 +14,22 @@ The cube is a spatial container, not a claim that a connectome is literally cubi
 
 The encoder expects each map as:
 - node_features: a tensor shaped [neurons, features].
-- edge_index: a tensor shaped [2, synapses], with source and destination neuron indices.
-- edge_weight: optional synapse strengths.
+- edge_index: a tensor shaped [2, edges], with source and destination neuron indices.
+- edge_weight: optional connection strengths.
+- edge_type: optional IDs, where 0 is a chemical synapse and 1 is an electrical gap junction.
 
 Large connectomes must be sharded or sampled into bounded subgraphs before being loaded. This encoder is a model component, not yet a fully integrated autoregressive language model. Its connection to the GRPO language-policy trainer remains a separate integration task.
 
 ## Initial public-data catalog
 
-The curated starter catalog is in \`configs/neuro/connectome_catalog.json\`. It contains:
-- C. elegans hermaphrodite nervous system and a separate partial male mating circuit.
-- FlyWire adult female fruit fly whole-brain release v783.
-- Adult male fruit-fly central nervous system release male-cns:v1.0.
-- Larval zebrafish Fish1 brain/anterior spinal-cord atlas.
-- MICrONS mouse visual-cortex volume.
-- A BANC metadata placeholder excluded from nesting until exact counts and provenance are imported.
+The curated catalog is in `configs/neuro/connectome_catalog.json`. It currently has 14 records with enough metadata to enter the size-sorted hierarchy, covering:
+- Insects: adult female FlyWire brain, adult male fly CNS, female BANC brain/nerve cord, hemibrain, male MANC and female FANC nerve cords, male optic lobe, and first-instar larval fly brain.
+- Other invertebrates: C. elegans hermaphrodite and partial male mating circuit, plus the larval Ciona intestinalis CNS.
+- Vertebrates: larval zebrafish Fish1 atlas, mouse MICrONS visual cortex, and zebra-finch basal-ganglia area X.
 
-The catalog is intentionally versioned. It is not a claim that every animal or insect connectome ever published is already downloaded. Connectomics remains incomplete across species and many datasets are partial regions, circuits, or reconstructions. Each record retains its scope and completeness status to prevent a partial volume from being represented as a whole brain.
+Six additional records are kept as pending or restricted: the Platynereis whole-body larval map, the octopus vertical-lobe map, Drosophila yakuba VNC, clonal raider ant brain, Aedes aegypti brain, and zebrafish Fish2. They are excluded from nesting until exact importable counts and lawful source access are verified.
+
+The catalog is intentionally versioned. Fourteen import-ready metadata records do not mean fourteen raw datasets have already been downloaded. It is not a claim that every animal or insect connectome ever published is included. Connectomics remains incomplete across species and many datasets are partial regions, circuits, or reconstructions. Each record retains its scope and completeness status so a partial region is never represented as a whole brain.
 
 ## Brain-inspired presets
 
