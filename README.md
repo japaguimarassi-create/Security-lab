@@ -174,3 +174,14 @@ The GPU Mesh dashboard can run on Vercel's free personal Hobby plan with a Neon 
 ## Nested Connectome Architecture
 
 The `neuro/nested-connectome-55-language-rl` branch adds a recursive cube-within-cube connectome layout, a versioned public dataset catalog, brain-inspired computational presets, a 55-language curriculum and a GRPO training entrypoint. Start with `docs/NEURO_NESTED_ARCHITECTURE.md`. The starter catalog contains metadata only; raw connectomes must be downloaded from their canonical sources and training data must be reviewed before training. No trained checkpoint is claimed by this branch.
+
+
+## Experimental nested animal-connectome AI
+
+The experimental branch **neuro/nested-connectome-55-language-rl** adds a literal largest-outside/smallest-inside cube hierarchy for independent animal connectome graphs. The current importers target FlyWire FAFB v783 (adult female fruit-fly whole-brain release) and the 279-neuron C. elegans headless partial network. The catalogue contains additional candidates, but most do not yet have importers and are not represented as downloaded graphs.
+
+The graph encoder processes the innermost map first and passes learned context outward. The language-model bridge prepends the neural representation to token embeddings. The training pipeline prepares a 55-language subset from the Aya dataset, adds starter programming tasks in 16 languages, pretrains the graph encoder, and provides a joint GRPO stage. The complete language-policy stage requires an NVIDIA GPU and is not run on the free CPU preparation worker.
+
+See [the architecture, data sources, exact limitations and run commands](docs/NEURO_NESTED_ARCHITECTURE.md), and the [Google Colab GPU training notebook](examples/colab/Neuro_GRPO_Train.ipynb).
+
+The experimental branch must not be described as a trained 55-language model until its GPU job produces adapter weights and held-out evaluation metrics.
