@@ -86,7 +86,6 @@ def load_graph_bundle(
         "edge_index": torch.as_tensor(sampled_edges, dtype=torch.long, device=target_device),
         "edge_weight": torch.as_tensor(np.log1p(np.maximum(sampled_weights, 0.0)), dtype=torch.float32, device=target_device),
         "edge_type": torch.as_tensor(sampled_types, dtype=torch.long, device=target_device),
-        "source_node_ids": torch.as_tensor(node_ids[selected].astype(np.int64, copy=False), dtype=torch.long, device=target_device),
         "metadata": {
             "map_id": map_id,
             "source_path": str(source),
@@ -109,13 +108,17 @@ def discover_graph_maps(
     catalog = json.loads(Path(catalog_path).read_text(encoding="utf-8"))
     records = catalog.get("records", catalog.get("connectomes", []))
     root = Path(graph_root)
-    found = [
-        str(record["id"])
+    from .nesting import ConnectomeMap
+
+    imported = [
+        ConnectomeMap.from_dict(record)
         for record in records
         if record.get("ingestion_ready", True)
         and record.get("neuron_count") is not None
         and (root / str(record["id"]) / "graph.npz").is_file()
     ]
+    imported.sort(key=lambda item: (-item.scale_units, item.id))
+    found = [item.id for item in imported]
     if not found:
         raise FileNotFoundError(
             f"No imported graph.npz files exist under {root}. Run scripts/import_connectomes.py first."
