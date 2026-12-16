@@ -18,10 +18,21 @@ class ConnectomeMap:
     version: str
     license: str
     notes: str = ""
+    connection_count: int | None = None
+    gap_junction_count: int | None = None
 
     @property
     def scale_units(self) -> int:
-        return max(1, self.neuron_count + (self.synapse_count or 0))
+        edge_count = self.synapse_count if self.synapse_count is not None else (self.connection_count or 0)
+        return max(1, self.neuron_count + edge_count + (self.gap_junction_count or 0))
+
+    @property
+    def scale_basis(self) -> str:
+        if self.synapse_count is not None:
+            return "neurons+chemical_synapses+gap_junctions"
+        if self.connection_count is not None:
+            return "neurons+connection_pairs_proxy+gap_junctions"
+        return "neurons_only_lower_bound"
 
     @property
     def intrinsic_side(self) -> float:
@@ -40,6 +51,8 @@ class ConnectomeMap:
             version=str(item.get("version", "unspecified")),
             license=str(item.get("license", "verify_at_source")),
             notes=str(item.get("notes", "")),
+            connection_count=int(item["connection_count"]) if item.get("connection_count") is not None else None,
+            gap_junction_count=int(item["gap_junction_count"]) if item.get("gap_junction_count") is not None else None,
         )
 
 
@@ -56,6 +69,9 @@ class NestedCube:
             "species": self.map.species,
             "scope": self.map.scope,
             "size_units": self.map.scale_units,
+            "scale_basis": self.map.scale_basis,
+            "connection_count": self.map.connection_count,
+            "gap_junction_count": self.map.gap_junction_count,
             "side_length": round(self.side_length, 8),
             "completeness": self.map.completeness,
             "source_url": self.map.source_url,
@@ -93,8 +109,9 @@ def build_nested_cube_chain(
     """Place independent connectome maps in a single cube-within-cube chain.
 
     The largest graph is the outer cube and the smallest is the innermost.
-    Graph size is neurons plus recorded synapses. The layout never merges or
-    rewrites the source graph. Unknown synapse counts remain lower-bound data.
+    Graph size uses recorded neurons plus chemical synapses and gap junctions;
+    when synapse counts are unavailable, connection-pair counts are a labelled
+    proxy. The layout never merges or rewrites the source graph.
     """
     if not maps:
         raise ValueError("At least one connectome map is required.")
