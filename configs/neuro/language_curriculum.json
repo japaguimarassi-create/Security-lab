@@ -310,7 +310,7 @@
     "documentation"
   ],
   "sampling": {
-    "minimum_examples_per_natural_language": 8,
+    "minimum_examples_per_natural_language": 10,
     "maximum_examples_per_natural_language": 512,
     "validation_fraction": 0.1,
     "seed": 42
