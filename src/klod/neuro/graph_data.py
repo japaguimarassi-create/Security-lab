@@ -110,13 +110,26 @@ def discover_graph_maps(
     root = Path(graph_root)
     from .nesting import ConnectomeMap
 
-    imported = [
-        ConnectomeMap.from_dict(record)
-        for record in records
-        if record.get("ingestion_ready", True)
-        and record.get("neuron_count") is not None
-        and (root / str(record["id"]) / "graph.npz").is_file()
-    ]
+    imported = []
+    for record in records:
+        map_id = str(record.get("id", ""))
+        metadata_path = root / map_id / "metadata.json"
+        graph_path = root / map_id / "graph.npz"
+        if not record.get("ingestion_ready", True) or not graph_path.is_file():
+            continue
+        merged = dict(record)
+        if metadata_path.is_file():
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            for key in (
+                "species", "scope", "completeness", "version", "license",
+                "neuron_count", "synapse_count", "connection_count", "gap_junction_count"
+            ):
+                if key in metadata and metadata[key] is not None:
+                    merged[key] = metadata[key]
+        if merged.get("neuron_count") is None:
+            continue
+        merged["id"] = map_id
+        imported.append(ConnectomeMap.from_dict(merged))
     imported.sort(key=lambda item: (-item.scale_units, item.id))
     found = [item.id for item in imported]
     if not found:
