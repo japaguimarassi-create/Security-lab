@@ -1,0 +1,12 @@
+{
+  "pipeline": "klod-nested-connectome-v1",
+  "import_datasets": [
+    "flywire_fafb_female_v783"
+  ],
+  "prepare_natural_languages": 55,
+  "prepare_programming_languages": 16,
+  "pretrain_graph_encoder": true,
+  "launch_grpo": false,
+  "source_dataset": "CohereLabs/aya_dataset",
+  "seed": 42
+}
