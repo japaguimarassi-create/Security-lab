@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: klod-neuro-pipeline-${{ github.ref }}
+  group: klod-neuro-pipeline
   cancel-in-progress: false
 
 jobs:
@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: neuro/nested-connectome-55-language-rl
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
