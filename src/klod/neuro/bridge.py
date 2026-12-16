@@ -83,12 +83,18 @@ class NeuroConditionedCausalLM(nn.Module):
         key = str(device)
         if key not in self._graph_cache:
             moved: dict[str, dict[str, torch.Tensor]] = {}
+            graph_dtype = self.neuro_encoder.encoders[0].input_projection.weight.dtype
             for map_id, graph in self.graphs.items():
-                moved[map_id] = {
-                    name: value.to(device=device, non_blocking=True)
-                    for name, value in graph.items()
-                    if name in {"node_features", "edge_index", "edge_weight", "edge_type"}
-                }
+                moved[map_id] = {}
+                for name, value in graph.items():
+                    if name not in {"node_features", "edge_index", "edge_weight", "edge_type"}:
+                        continue
+                    if name in {"node_features", "edge_weight"}:
+                        moved[map_id][name] = value.to(
+                            device=device, dtype=graph_dtype, non_blocking=True
+                        )
+                    else:
+                        moved[map_id][name] = value.to(device=device, non_blocking=True)
             self._graph_cache[key] = moved
         return self._graph_cache[key]
 
