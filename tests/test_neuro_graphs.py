@@ -5,7 +5,7 @@ import pytest
 torch = pytest.importorskip("torch")
 
 from klod.neuro.graph_data import FEATURE_DIM, load_graph_bundle
-from klod.neuro.model import NestedConnectomeEncoder
+from klod.neuro.model import ConnectomeMapEncoder, NestedConnectomeEncoder
 from klod.neuro.bridge import NeuroConditionedCausalLM
 
 
@@ -99,3 +99,19 @@ def test_neural_generation_hides_internal_prefix_token():
     input_ids = torch.tensor([[4, 5]], dtype=torch.long)
     output = model.generate(input_ids=input_ids, max_new_tokens=1)
     assert output.tolist() == [[4, 5, 3]]
+
+
+def test_putative_inhibitory_chemical_edges_have_separate_trainable_projection():
+    encoder = ConnectomeMapEncoder(FEATURE_DIM, hidden_dim=16)
+    nodes = torch.randn(5, FEATURE_DIM)
+    edge_index = torch.tensor([[0, 1, 2], [1, 2, 3]], dtype=torch.long)
+    edge_type = torch.tensor([0, 1, 2], dtype=torch.long)
+    hidden, pooled = encoder(
+        node_features=nodes,
+        edge_index=edge_index,
+        edge_weight=torch.ones(3),
+        edge_type=edge_type,
+    )
+    (hidden.square().mean() + pooled.square().mean()).backward()
+    assert encoder.inhibitory_chemical_message_projection.weight.grad is not None
+    assert encoder.electrical_message_projection.weight.grad is not None
