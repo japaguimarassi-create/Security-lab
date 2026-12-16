@@ -143,10 +143,11 @@ class NestedConnectomeEncoder(nn.Module):
         )
 
         contexts: list[torch.Tensor | None] = [None] * len(self.map_ids)
+        node_states: list[torch.Tensor | None] = [None] * len(self.map_ids)
         child_context: torch.Tensor | None = None
         for index in reversed(range(len(self.map_ids))):
             graph = graphs[self.map_ids[index]]
-            _, pooled = self.encoders[index](
+            node_hidden, pooled = self.encoders[index](
                 node_features=graph["node_features"],
                 edge_index=graph["edge_index"],
                 edge_weight=graph.get("edge_weight"),
@@ -154,6 +155,7 @@ class NestedConnectomeEncoder(nn.Module):
                 child_context=child_context,
             )
             contexts[index] = pooled
+            node_states[index] = node_hidden
             child_context = pooled
 
         stacked = torch.stack([item for item in contexts if item is not None], dim=0)
@@ -164,5 +166,6 @@ class NestedConnectomeEncoder(nn.Module):
         per_map = {map_id: contexts[index] for index, map_id in enumerate(self.map_ids)}
         return global_context, {
             "map_contexts": per_map,
+            "map_node_states": {map_id: node_states[index] for index, map_id in enumerate(self.map_ids)},
             "preset_attention": weights,
         }
