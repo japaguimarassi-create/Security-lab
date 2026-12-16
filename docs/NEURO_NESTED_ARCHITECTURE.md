@@ -1,74 +1,116 @@
 # KLOD Nested Connectome Architecture
 
-## Geometry: one map inside the next
+## Geometry: literal cube-inside-cube containment
 
-This is a literal containment hierarchy. Each connectome remains an independent neural graph and is represented by a cube. The largest eligible map is the outer cube; the next smaller map is placed inside it; this repeats until the smallest map is the innermost cube. Maps are not aligned by biological role, species, anatomy or similarity.
+The architecture is one recursive containment chain. Each animal connectome remains an independent neural graph represented by a cube. The largest eligible graph is the outer cube, the next largest is inside it, and this repeats until the smallest graph is the innermost cube. Species, anatomy, biological role and similarity do not determine the order.
 
-The initial size metric is recorded neurons plus chemical synapses and gap junctions. When synapse counts are unavailable, recorded neuron-to-neuron connection pairs are used as an explicitly labelled proxy. This creates a reproducible ordering from published metadata. If synapse counts are missing, the metric is a lower bound and is marked as such; missing values are never guessed. Equal-sized maps use a stable ID ordering and a small geometric inset to preserve strict containment.
+The default scale metric is recorded neurons + chemical synapses + electrical gap junctions. When only a neuron-to-neuron connection-pair count is known, it is used as a clearly labelled proxy. Unknown values are never fabricated. Equal-sized maps receive a stable ID ordering and a strict geometric inset.
 
-The cube is a spatial container, not a claim that a connectome is literally cubic. Its internal graph, neuron IDs, synapse types, coordinates, annotations, source version and license remain untouched. The hierarchy does not merge edges between species. Cross-map communication occurs only through the learned child-context interface.
+The cube is only a spatial container. It does not alter source neuron IDs, edges, coordinates, neurotransmitter annotations, version, anatomical scope or license. There are no cross-species edges. The encoder passes a learned summary from the smaller inner graph to the next outer graph.
 
-## Nested graph encoder
+## Connectome catalog and actual data status
 
-\`src/klod/neuro/model.py\` implements a trainable sparse graph encoder. Each connectome has a dedicated graph module. The innermost map is processed first; its pooled representation is injected into the next enclosing cube, and this repeats outwards. A preset-conditioned attention layer combines the map summaries. The source connectome graphs remain separate.
+The versioned metadata catalog is \`configs/neuro/connectome_catalog.json\`. It lists 20 candidate maps: 14 records with enough metadata to be sized and 6 records pending source verification, counts or access permission. A metadata record is not a downloaded graph.
 
-The encoder expects each map as:
-- node_features: a tensor shaped [neurons, features].
-- edge_index: a tensor shaped [2, edges], with source and destination neuron indices.
-- edge_weight: optional connection strengths.
-- edge_type: optional IDs, where 0 is a chemical synapse and 1 is an electrical gap junction.
+The first implemented public-data adapter is FlyWire FAFB adult female whole-brain release v783. It downloads only:
+- \`proofread_connections_783.feather\` (approximately 852 MB).
+- \`proofread_root_ids_783.npy\` (approximately 1.1 MB).
 
-Large connectomes must be sharded or sampled into bounded subgraphs before being loaded. This encoder is a model component, not yet a fully integrated autoregressive language model. Its connection to the GRPO language-policy trainer remains a separate integration task.
+The importer verifies the Zenodo MD5 checksums before processing. It retains the original uint64 neuron IDs, one connection record per pre/post/neuropil row, synapse strengths and six transmitter-probability features when present. Repeated neuron pairs across neuropils are retained instead of being silently merged. The output graph is saved as \`data/neuro/graphs/flywire_fafb_female_v783/graph.npz\` with provenance in \`metadata.json\`.
 
-## Initial public-data catalog
+The Zenodo/VFB static-data guide states CC-BY-4.0. Preserve attribution and recheck the dataset and consortium terms before redistribution or commercial use. The 9.5 GB per-synapse table and the image/segmentation volumes are not needed by this initial adapter and are not downloaded.
 
-The curated catalog is in `configs/neuro/connectome_catalog.json`. It currently has 14 records with enough metadata to enter the size-sorted hierarchy, covering:
-- Insects: adult female FlyWire brain, adult male fly CNS, female BANC brain/nerve cord, hemibrain, male MANC and female FANC nerve cords, male optic lobe, and first-instar larval fly brain.
-- Other invertebrates: C. elegans hermaphrodite and partial male mating circuit, plus the larval Ciona intestinalis CNS.
-- Vertebrates: larval zebrafish Fish1 atlas, mouse MICrONS visual cortex, and zebra-finch basal-ganglia area X.
+The remaining animal and insect records are catalogued but do not yet have working import adapters in this branch. In particular, regional maps must not be described as whole brains. Restricted and pending records are excluded from import and training.
 
-Six additional records are kept as pending or restricted: the Platynereis whole-body larval map, the octopus vertical-lobe map, Drosophila yakuba VNC, clonal raider ant brain, Aedes aegypti brain, and zebrafish Fish2. They are excluded from nesting until exact importable counts and lawful source access are verified.
+Sources:
+- FlyWire release and bulk file details: https://zenodo.org/records/10676866
+- VFB bulk download guide: https://dill.inf.ed.ac.uk/docs/data/download-connectomes/
+- FlyWire data portal and dataset notes: https://codex.flywire.ai/
 
-The catalog is intentionally versioned. Fourteen import-ready metadata records do not mean fourteen raw datasets have already been downloaded. It is not a claim that every animal or insect connectome ever published is included. Connectomics remains incomplete across species and many datasets are partial regions, circuits, or reconstructions. Each record retains its scope and completeness status so a partial region is never represented as a whole brain.
+## Import and build the cube hierarchy
 
-## Brain-inspired presets
-
-Presets are computational operating profiles, not literal claims that insects, worms, fish and mammals share identical brain regions. Human-brain-inspired presets include executive/association processing, sensory processing, hippocampal-style memory, cerebellar prediction, basal-ganglia-style selection, brainstem-style fast paths, limbic valuation and motor sequencing. Animal-specific profiles include insect mushroom-body association, insect central-complex orientation and distributed cephalopod control.
-
-A preset changes routing or learning emphasis; it never changes the cube nesting order.
-
-## Import pipeline
-
-1. Acquire a public connectome release from its canonical source.
-2. Record exact dataset version, organism, sex/life stage where relevant, spatial scope, license, neuron count, synapse count and download checksum.
-3. Normalize nodes and edges into a versioned interchange format without replacing source IDs.
-4. Preserve chemical synapses, electrical gap junctions, neurotransmitter metadata, confidence and spatial coordinates as separate fields.
-5. Add validated map metadata to the catalog and regenerate \`data/neuro/nested_maps.json\`.
-6. Shard large maps; do not attempt to load terabyte-scale image volumes into ordinary RAM.
-
-Run:
+Install the import dependencies:
 
 \`\`\`bash
-python scripts/build_neuro_nesting.py
+pip install -e ".[connectomes,neuro]"
+python scripts/import_connectomes.py --dataset flywire-fafb-v783
+python scripts/build_neuro_nesting.py --require-imported
 \`\`\`
 
-This command builds the geometric containment manifest only. It does not download or train on the raw connectome datasets.
+The importer stores a normalized graph and source metadata. The nesting builder uses only maps that have an actual \`graph.npz\` file when \`--require-imported\` is supplied. It writes \`data/neuro/nested_maps.json\`, listing each cube's depth, scale, source and nested child.
 
-## Training curriculum
+To import another species, add a dataset-specific adapter which emits the same arrays:
+- \`node_ids\`: original neuron IDs.
+- \`node_features\`: [neurons, 10] float32 features.
+- \`edge_index\`: [2, edges] integer indices into node_ids.
+- \`edge_weight\`: per-edge strength.
+- \`edge_type\`: 0 for chemical synapse, 1 for electrical gap junction.
 
-The natural-language curriculum defines exactly 55 target languages in \`configs/neuro/language_curriculum.json\`, alongside programming-language tasks. The RL dataset is expected at \`data/neuro_rl/train.jsonl\`; each row must contain \`prompt\`, \`reference\`, \`language\` and \`task_type\`. A full run requires verified examples across all 55 languages.
+## Nested neural encoder and presets
 
-GRPO rewards are deliberately verifiable: exact-reference tasks, non-empty responses and Python syntax checks. Generated code is not executed by the training script. Broader code-execution rewards require a separately provisioned isolated grader with no network, bounded CPU/memory/time and disposable storage. Open-ended language quality needs a separately evaluated reward model and held-out human review.
+\`src/klod/neuro/model.py\` is a sparse graph encoder with separate message projections for chemical and electrical edges. It processes the innermost map first, passes its pooled state to the enclosing map, and continues outward. A preset-conditioned attention layer combines the map summaries.
 
-Run after the dataset and hardware are available:
+The available presets are computational operating profiles inspired by neural systems, not literal reconstructions of human cognition: executive/association, sensory, hippocampal-style memory, cerebellar prediction, basal-ganglia selection, brainstem fast paths, limbic valuation, motor sequencing, insect mushroom-body association, insect central-complex orientation and distributed cephalopod control.
+
+\`src/klod/neuro/bridge.py\` turns the nested graph representation into a learned prefix embedding. The prefix is inserted before the language model's token embeddings in both training and inference. Consequently, GRPO updates the language LoRA adapter, the nested graph encoder and the graph-to-token projection jointly.
+
+## Self-supervised connectome pretraining
+
+The GNN is first warmed up with a sampled edge-prediction objective. Positive edges are compared against sampled negative neuron pairs. The sampler creates bounded induced subgraphs, uses deterministic sampling and retains the original neuron IDs in each batch.
 
 \`\`\`bash
-pip install -e ".[training]"
+python scripts/pretrain_neuro_encoder.py --device auto --epochs 8
+\`\`\`
+
+This trains the graph encoder, not the language model. The resulting \`outputs/neuro_pretrain/neuro_encoder.pt\` is an input to the joint GRPO stage.
+
+## 55 natural languages and programming
+
+The language curriculum selects 55 language codes available in Cohere Labs' Aya Dataset. Aya contains human-annotated instruction/response pairs under Apache-2.0. The preparation script streams the public training split, keeps only input/target/language fields, omits annotator IDs and demographics, and requires a minimum of 8 examples per selected language.
+
+It also adds curated starter programming tasks for 16 languages: Python, JavaScript, TypeScript, Java, C, C++, C#, Go, Rust, Kotlin, Swift, Ruby, PHP, SQL, Bash and Lua. These are starter tasks, not a large coding corpus.
+
+\`\`\`bash
+pip install -e ".[data]"
+python scripts/prepare_neuro_rl_data.py --min-per-language 8
+\`\`\`
+
+The output is \`data/neuro_rl/train.jsonl\`, \`validation.jsonl\` and \`coverage.json\`. The training script refuses to start when any of the 55 natural-language codes or any programming-language seed is missing.
+
+Aya source: https://huggingface.co/datasets/CohereLabs/aya_dataset
+
+## Joint GRPO training
+
+Full language training requires an NVIDIA GPU with enough VRAM for QLoRA and the selected model. The configured base is Qwen3-1.7B-Base; the trainer uses QLoRA/LoRA and GRPO. The reference reward is token F1 rather than exact string matching, with additional non-empty and Python syntax rewards. Generated code is never executed by the trainer.
+
+\`\`\`bash
+pip install -e ".[training,connectomes]"
 python scripts/train_neuro_rl.py --config configs/neuro/rl_training.yaml
 \`\`\`
 
-A configuration or pipeline is not a trained checkpoint. Training is complete only after the run produces adapter weights, logs and held-out evaluation results. The current GRPO trainer updates the language-policy adapter; joint end-to-end optimization of the connectome encoder and language policy is not yet wired.
+The run writes:
+- \`outputs/klod-neuro-grpo/language_adapter/\`: trained language adapter.
+- \`outputs/klod-neuro-grpo/neuro_adapter.pt\`: jointly trained nested graph encoder and prefix projection.
+- \`outputs/klod-neuro-grpo/neuro_rl_training_summary.json\`: data coverage, training steps and held-out metrics.
 
-## Scientific and engineering limits
+The workflow in \`.github/workflows/neuro-pipeline.yml\` can import the public graph, prepare the 55-language data and pretrain the graph encoder on a GitHub-hosted CPU runner. Its optional GRPO job requires a self-hosted GPU runner. For a mobile-friendly GPU session, use \`examples/colab/Neuro_GRPO_Train.ipynb\` in Google Colab and save checkpoints to Google Drive.
 
-A connectome is a structural wiring map. It does not by itself contain complete neural dynamics, learning rules, neuromodulator states, sensory history or behavior of the organism. Imported topology therefore needs explicit neuron/synapse models, initial parameter assumptions and learning. Those assumptions must be documented and tested instead of treating a wiring diagram as a ready-made brain simulation.
+## Inference integration
+
+Set these environment variables when starting KLOD:
+
+\`\`\`bash
+KLOD_LOAD_MODEL=true
+KLOD_ADAPTER_PATH=outputs/klod-neuro-grpo/language_adapter
+KLOD_NEURO_CHECKPOINT=outputs/klod-neuro-grpo/neuro_adapter.pt
+KLOD_NEURO_GRAPHS_DIR=data/neuro/graphs
+KLOD_NEURO_PRESET=executive_cortex
+\`\`\`
+
+Use the API endpoint \`GET /v1/neuro/presets\` to inspect enabled maps and presets. Pass \`neural_preset\` in \`POST /v1/chat/completions\` to select a learned profile.
+
+## Scientific and engineering boundaries
+
+A connectome is a structural wiring map, not a complete dynamical brain simulation. Synaptic dynamics, inhibitory/excitatory sign, neurotransmitter state, development, sensory history and plasticity rules are not universally encoded in public datasets. The model therefore learns a computational representation of the topology and annotations supplied by each dataset; it does not recreate animal consciousness or behavior.
+
+A 55-language data pipeline, successful tests or a prepared checkpoint do not by themselves prove language proficiency. Training is complete only when an actual GPU run produces model weights and held-out evaluation results. The catalog does not claim to contain every animal or insect connectome ever produced.
