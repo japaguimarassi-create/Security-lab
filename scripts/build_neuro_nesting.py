@@ -14,7 +14,7 @@ def main() -> None:
     parser.add_argument("--require-imported", action="store_true")
     args = parser.parse_args()
 
-    maps = load_catalog(args.catalog)
+    maps = load_catalog(args.catalog, graph_root=args.graph_root)
     registered_count = len(maps)
     imported_ids = []
     if args.require_imported:
