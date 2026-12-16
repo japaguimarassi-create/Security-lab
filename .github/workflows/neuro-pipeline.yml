@@ -42,7 +42,6 @@ jobs:
           pytest -q
       - name: Import FlyWire FAFB v783 connectome
         run: python scripts/import_connectomes.py --dataset flywire-fafb-v783
-python scripts/import_celegans.py --dataset celegans-headless-279
       - name: Import the C. elegans headless neural connectome
         run: python scripts/import_celegans.py --dataset celegans-headless-279
       - name: Build literal nested cube chain from imported graphs
@@ -85,7 +84,7 @@ python scripts/import_celegans.py --dataset celegans-headless-279
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: neuro/nested-connectome-55-language-rl
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
