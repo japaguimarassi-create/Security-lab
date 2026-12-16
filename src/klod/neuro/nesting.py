@@ -82,13 +82,30 @@ class NestedCube:
         }
 
 
-def load_catalog(path: str | Path) -> list[ConnectomeMap]:
+def load_catalog(
+    path: str | Path,
+    graph_root: str | Path | None = None,
+) -> list[ConnectomeMap]:
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     records = raw.get("records", raw.get("connectomes", [])) if isinstance(raw, dict) else raw
-    ready = [
-        record for record in records
-        if record.get("ingestion_ready", True) and record.get("neuron_count") is not None
-    ]
+    root = Path(graph_root) if graph_root is not None else None
+    ready = []
+    for record in records:
+        if not record.get("ingestion_ready", True):
+            continue
+        merged = dict(record)
+        if root is not None:
+            metadata_path = root / str(record["id"]) / "metadata.json"
+            if metadata_path.is_file():
+                metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+                for key in (
+                    "species", "scope", "completeness", "version", "license",
+                    "neuron_count", "synapse_count", "connection_count", "gap_junction_count"
+                ):
+                    if metadata.get(key) is not None:
+                        merged[key] = metadata[key]
+        if merged.get("neuron_count") is not None:
+            ready.append(merged)
     maps = [ConnectomeMap.from_dict(record) for record in ready]
     if not maps:
         raise ValueError("The connectome catalog has no import-ready records.")
