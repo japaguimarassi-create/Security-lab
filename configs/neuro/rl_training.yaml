@@ -4,7 +4,7 @@ validation_path: data/neuro_rl/validation.jsonl
 output_dir: outputs/klod-neuro-grpo
 method: GRPO
 require_all_55_languages: true
-minimum_examples_per_language: 8
+minimum_examples_per_language: 10
 natural_language_count: 55
 graph_root: data/neuro/graphs
 catalog_path: configs/neuro/connectome_catalog.json
