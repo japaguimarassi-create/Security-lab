@@ -1,225 +1,282 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
+  "source_dataset": "CohereLabs/aya_dataset",
+  "source_license": "Apache-2.0",
   "natural_languages": [
     {
-      "code": "pt",
-      "name": "Portuguese"
+      "code": "amh",
+      "name": "Amharic",
+      "source_field": "language_code"
     },
     {
-      "code": "en",
-      "name": "English"
+      "code": "arb",
+      "name": "Standard Arabic",
+      "source_field": "language_code"
     },
     {
-      "code": "es",
-      "name": "Spanish"
+      "code": "ben",
+      "name": "Bengali",
+      "source_field": "language_code"
     },
     {
-      "code": "fr",
-      "name": "French"
+      "code": "ceb",
+      "name": "Cebuano",
+      "source_field": "language_code"
     },
     {
-      "code": "de",
-      "name": "German"
+      "code": "dan",
+      "name": "Danish",
+      "source_field": "language_code"
     },
     {
-      "code": "it",
-      "name": "Italian"
+      "code": "deu",
+      "name": "German",
+      "source_field": "language_code"
     },
     {
-      "code": "nl",
-      "name": "Dutch"
+      "code": "ell",
+      "name": "Greek",
+      "source_field": "language_code"
     },
     {
-      "code": "sv",
-      "name": "Swedish"
+      "code": "eng",
+      "name": "English",
+      "source_field": "language_code"
     },
     {
-      "code": "no",
-      "name": "Norwegian"
-    },
-    {
-      "code": "da",
-      "name": "Danish"
-    },
-    {
-      "code": "fi",
-      "name": "Finnish"
-    },
-    {
-      "code": "is",
-      "name": "Icelandic"
-    },
-    {
-      "code": "pl",
-      "name": "Polish"
-    },
-    {
-      "code": "cs",
-      "name": "Czech"
-    },
-    {
-      "code": "sk",
-      "name": "Slovak"
-    },
-    {
-      "code": "uk",
-      "name": "Ukrainian"
-    },
-    {
-      "code": "ru",
-      "name": "Russian"
-    },
-    {
-      "code": "el",
-      "name": "Greek"
-    },
-    {
-      "code": "ro",
-      "name": "Romanian"
-    },
-    {
-      "code": "hu",
-      "name": "Hungarian"
-    },
-    {
-      "code": "bg",
-      "name": "Bulgarian"
-    },
-    {
-      "code": "sr",
-      "name": "Serbian"
-    },
-    {
-      "code": "hr",
-      "name": "Croatian"
-    },
-    {
-      "code": "sl",
-      "name": "Slovenian"
-    },
-    {
-      "code": "tr",
-      "name": "Turkish"
-    },
-    {
-      "code": "ar",
-      "name": "Arabic"
-    },
-    {
-      "code": "he",
-      "name": "Hebrew"
-    },
-    {
-      "code": "fa",
-      "name": "Persian"
-    },
-    {
-      "code": "ur",
-      "name": "Urdu"
-    },
-    {
-      "code": "hi",
-      "name": "Hindi"
-    },
-    {
-      "code": "bn",
-      "name": "Bengali"
-    },
-    {
-      "code": "pa",
-      "name": "Punjabi"
-    },
-    {
-      "code": "ta",
-      "name": "Tamil"
-    },
-    {
-      "code": "te",
-      "name": "Telugu"
-    },
-    {
-      "code": "mr",
-      "name": "Marathi"
-    },
-    {
-      "code": "gu",
-      "name": "Gujarati"
-    },
-    {
-      "code": "zh",
-      "name": "Chinese Simplified"
-    },
-    {
-      "code": "zh-TW",
-      "name": "Chinese Traditional"
-    },
-    {
-      "code": "ja",
-      "name": "Japanese"
-    },
-    {
-      "code": "ko",
-      "name": "Korean"
-    },
-    {
-      "code": "vi",
-      "name": "Vietnamese"
-    },
-    {
-      "code": "th",
-      "name": "Thai"
-    },
-    {
-      "code": "id",
-      "name": "Indonesian"
-    },
-    {
-      "code": "ms",
-      "name": "Malay"
+      "code": "eus",
+      "name": "Basque",
+      "source_field": "language_code"
     },
     {
       "code": "fil",
-      "name": "Filipino"
+      "name": "Filipino",
+      "source_field": "language_code"
     },
     {
-      "code": "sw",
-      "name": "Swahili"
+      "code": "fin",
+      "name": "Finnish",
+      "source_field": "language_code"
     },
     {
-      "code": "yo",
-      "name": "Yoruba"
+      "code": "fra",
+      "name": "French",
+      "source_field": "language_code"
     },
     {
-      "code": "ha",
-      "name": "Hausa"
+      "code": "gle",
+      "name": "Irish",
+      "source_field": "language_code"
     },
     {
-      "code": "am",
-      "name": "Amharic"
+      "code": "guj",
+      "name": "Gujarati",
+      "source_field": "language_code"
     },
     {
-      "code": "zu",
-      "name": "Zulu"
+      "code": "hau",
+      "name": "Hausa",
+      "source_field": "language_code"
     },
     {
-      "code": "af",
-      "name": "Afrikaans"
+      "code": "hin",
+      "name": "Hindi",
+      "source_field": "language_code"
     },
     {
-      "code": "ga",
-      "name": "Irish"
+      "code": "hun",
+      "name": "Hungarian",
+      "source_field": "language_code"
     },
     {
-      "code": "cy",
-      "name": "Welsh"
+      "code": "ind",
+      "name": "Indonesian",
+      "source_field": "language_code"
     },
     {
-      "code": "eu",
-      "name": "Basque"
+      "code": "ita",
+      "name": "Italian",
+      "source_field": "language_code"
     },
     {
-      "code": "ca",
-      "name": "Catalan"
+      "code": "jav",
+      "name": "Javanese",
+      "source_field": "language_code"
+    },
+    {
+      "code": "jpn",
+      "name": "Japanese",
+      "source_field": "language_code"
+    },
+    {
+      "code": "kan",
+      "name": "Kannada",
+      "source_field": "language_code"
+    },
+    {
+      "code": "kor",
+      "name": "Korean",
+      "source_field": "language_code"
+    },
+    {
+      "code": "lit",
+      "name": "Lithuanian",
+      "source_field": "language_code"
+    },
+    {
+      "code": "mal",
+      "name": "Malayalam",
+      "source_field": "language_code"
+    },
+    {
+      "code": "mar",
+      "name": "Marathi",
+      "source_field": "language_code"
+    },
+    {
+      "code": "msa",
+      "name": "Malay",
+      "source_field": "language_code"
+    },
+    {
+      "code": "mya",
+      "name": "Burmese",
+      "source_field": "language_code"
+    },
+    {
+      "code": "nep",
+      "name": "Nepali",
+      "source_field": "language_code"
+    },
+    {
+      "code": "nld",
+      "name": "Dutch",
+      "source_field": "language_code"
+    },
+    {
+      "code": "pan",
+      "name": "Punjabi",
+      "source_field": "language_code"
+    },
+    {
+      "code": "pes",
+      "name": "Persian",
+      "source_field": "language_code"
+    },
+    {
+      "code": "pol",
+      "name": "Polish",
+      "source_field": "language_code"
+    },
+    {
+      "code": "por",
+      "name": "Portuguese",
+      "source_field": "language_code"
+    },
+    {
+      "code": "pus",
+      "name": "Pashto",
+      "source_field": "language_code"
+    },
+    {
+      "code": "rus",
+      "name": "Russian",
+      "source_field": "language_code"
+    },
+    {
+      "code": "sin",
+      "name": "Sinhala",
+      "source_field": "language_code"
+    },
+    {
+      "code": "sna",
+      "name": "Shona",
+      "source_field": "language_code"
+    },
+    {
+      "code": "snd",
+      "name": "Sindhi",
+      "source_field": "language_code"
+    },
+    {
+      "code": "som",
+      "name": "Somali",
+      "source_field": "language_code"
+    },
+    {
+      "code": "spa",
+      "name": "Spanish",
+      "source_field": "language_code"
+    },
+    {
+      "code": "srp",
+      "name": "Serbian",
+      "source_field": "language_code"
+    },
+    {
+      "code": "swa",
+      "name": "Swahili",
+      "source_field": "language_code"
+    },
+    {
+      "code": "swe",
+      "name": "Swedish",
+      "source_field": "language_code"
+    },
+    {
+      "code": "tam",
+      "name": "Tamil",
+      "source_field": "language_code"
+    },
+    {
+      "code": "tel",
+      "name": "Telugu",
+      "source_field": "language_code"
+    },
+    {
+      "code": "tha",
+      "name": "Thai",
+      "source_field": "language_code"
+    },
+    {
+      "code": "tur",
+      "name": "Turkish",
+      "source_field": "language_code"
+    },
+    {
+      "code": "ukr",
+      "name": "Ukrainian",
+      "source_field": "language_code"
+    },
+    {
+      "code": "urd",
+      "name": "Urdu",
+      "source_field": "language_code"
+    },
+    {
+      "code": "vie",
+      "name": "Vietnamese",
+      "source_field": "language_code"
+    },
+    {
+      "code": "wol",
+      "name": "Wolof",
+      "source_field": "language_code"
+    },
+    {
+      "code": "xho",
+      "name": "Xhosa",
+      "source_field": "language_code"
+    },
+    {
+      "code": "yor",
+      "name": "Yoruba",
+      "source_field": "language_code"
+    },
+    {
+      "code": "zho",
+      "name": "Chinese",
+      "source_field": "language_code"
     }
   ],
   "programming_languages": [
@@ -252,5 +309,11 @@
     "algorithm_design",
     "documentation"
   ],
-  "coverage_rule": "At least one independently verified example per natural language before a full 55-language GRPO run."
+  "sampling": {
+    "minimum_examples_per_natural_language": 8,
+    "maximum_examples_per_natural_language": 512,
+    "validation_fraction": 0.1,
+    "seed": 42
+  },
+  "coverage_rule": "The training run is blocked unless all 55 ISO-639-3 language codes have at least 8 examples and each programming language has at least one curated verified task."
 }
