@@ -3,6 +3,7 @@ import pytest
 
 
 torch = pytest.importorskip("torch")
+pytest.importorskip("transformers")
 
 from klod.neuro.graph_data import FEATURE_DIM, load_graph_bundle
 from klod.neuro.model import ConnectomeMapEncoder, NestedConnectomeEncoder
@@ -30,18 +31,18 @@ def test_graph_bundle_samples_induced_subgraph(tmp_path):
 class TinyLanguageModel(torch.nn.Module):
     def __init__(self):
         super().__init__()
-        from types import SimpleNamespace
+        from transformers import PretrainedConfig
 
         self.embedding = torch.nn.Embedding(16, 8)
         self.output = torch.nn.Linear(8, 16)
-        self.config = SimpleNamespace(
+        self.config = PretrainedConfig(
             bos_token_id=1,
             eos_token_id=2,
             max_position_embeddings=64,
             is_encoder_decoder=False,
             use_cache=False,
+            vocab_size=16,
         )
-        self.generation_config = SimpleNamespace()
 
     def get_input_embeddings(self):
         return self.embedding
