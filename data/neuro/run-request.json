@@ -9,10 +9,20 @@
   "launch_grpo": false,
   "source_dataset": "CohereLabs/aya_dataset",
   "seed": 42,
-  "retry": 3,
+  "retry": 4,
   "requested_at": "2026-12-16",
   "importers": [
     "flywire-fafb-v783",
     "celegans-headless-279"
-  ]
+  ],
+  "training": {
+    "natural_languages": 55,
+    "programming_languages": 16,
+    "minimum_source_examples_per_natural_language": 12,
+    "minimum_train_examples_per_natural_language": 10,
+    "graph_pretraining_epochs": 8,
+    "language_policy_method": "GRPO",
+    "max_steps": 250,
+    "requires_nvidia_gpu": true
+  }
 }
